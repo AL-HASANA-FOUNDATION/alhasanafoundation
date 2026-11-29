@@ -527,6 +527,20 @@ table.t tr.hl td{background:var(--sgs);font-weight:700;font-size:14.5px;color:va
 .sl-b-sign{display:flex;gap:26px;margin-top:auto}
 .sl-b-sign>div{flex:1;text-align:center;font-size:11px;color:#444}
 .sl-b-sign .sl-ln{border-top:1px solid #333;padding-top:3px;margin-top:26px}
+/* রসিদ ফিক্স: বাটন নিচে, A4-এর ভেতরে সব কিছু */
+#receipt-print:not([hidden]){padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+.sl-bar{position:fixed;left:0;right:0;bottom:0;z-index:310;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d7ddd9;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+.sl-bar .btn{flex:1;max-width:320px}
+.sl-sheet{height:297mm;padding:6mm;overflow:hidden}
+.sl-copy-a{flex:0 0 60%;min-height:0}
+.sl-copy-a .sl-inner{padding:6mm 9mm 5mm}
+.sl-cut{flex:0 0 9mm}
+.sl-copy-b{flex:1 1 0;min-height:0}
+.sl-copy-b .sl-inner{overflow:hidden;padding:5mm 8mm 4mm}
+.sl-grid{gap:4px 20px;margin-top:7px;font-size:12px}
+.sl-grid div{padding-bottom:2px}
+.sl-b-amt{margin-top:7px;padding:5px 12px}
+.sl-b-sign .sl-ln{margin-top:22px}
 .receipt .rhead{display:flex;align-items:center;gap:12px;border-bottom:2px solid #0f5c45;padding-bottom:10px;margin-bottom:10px}
 .receipt .rhead img{width:56px;height:56px;border-radius:50%;object-fit:cover}
 .receipt .rtitle{font-size:1.15rem;font-weight:800;text-align:center;background:#e8f3ee;color:#0f5c45;border-radius:8px;padding:8px;margin:10px 0}
@@ -2004,6 +2018,10 @@ function slipSheet(d){
   +'<div class="sl-b-sign"><div><div class="sl-ln">প্রদানকারীর স্বাক্ষর</div></div><div><div class="sl-ln">গ্রহণকারীর স্বাক্ষর</div></div></div>'
   +'</div></section></div>';
 }
+function fitCopies(){var sh=document.querySelector('#receipt-print .sl-sheet');if(!sh)return;var z=sh.style.zoom;sh.style.zoom='';
+  sh.querySelectorAll('.sl-inner').forEach(function(inn){var kids=[].slice.call(inn.children).filter(function(c){return !c.classList.contains('sl-wm');});var s=1;kids.forEach(function(c){c.style.zoom='';});
+    while(inn.scrollHeight>inn.clientHeight+1&&s>0.6){s-=0.02;kids.forEach(function(c){c.style.zoom=s;});}});
+  sh.style.zoom=z;}
 function showReceipt(loanId,idx){
   var l=findLoan(loanId);if(!l)return;idx=Number(idx);var inst=l.ins[idx];if(!inst||!inst.paidOn)return;
   var rp=document.getElementById('receipt-print');if(!rp)return;
@@ -2012,9 +2030,10 @@ function showReceipt(loanId,idx){
   var nx=l.ins[idx+1];
   var d={receiptNo:'AHF-REC-'+l.id+'-'+(idx+1),paidOn:slipBn(fmtDate(inst.paidOn)),name:l.name,phone:l.phone,method:METHODS[inst.method]||inst.method||'',txn:inst.txn||'',loanTotal:l.amount,instNo:idx+1,instCount:l.n,instAmt:inst.amt,paidTotal:paidTotal,remain:remain,dueDate:slipBn(fmtDate(inst.due)),nextDue:nx?slipBn(fmtDate(nx.due)):''};
   rp.hidden=false;
-  rp.innerHTML='<div class="sl-wrap"><div class="sl-bar noprint"><button class="btn primary" data-a="printReceipt">প্রিন্ট / PDF সেভ (A4)</button><button class="btn" data-a="closeReceipt">বন্ধ করুন</button></div>'+slipSheet(d)+'<p class="small noprint" style="text-align:center;color:#fff">প্রিন্ট উইন্ডোতে কাগজ A4, মার্জিন None বেছে নিন। PDF করতে "Save as PDF" বেছে নিন।</p></div>';
+  rp.innerHTML='<div class="sl-wrap"><div class="sl-bar noprint"><button class="btn primary" data-a="printReceipt">প্রিন্ট / PDF সেভ (A4)</button><button class="btn" data-a="closeReceipt">বন্ধ করুন</button></div>'+slipSheet(d)+'</div>';
   var _ps=document.getElementById('slipPageStyle');if(!_ps){_ps=document.createElement('style');_ps.id='slipPageStyle';_ps.textContent='@page{size:A4;margin:0}';document.head.appendChild(_ps);}
   var _sh=rp.querySelector('.sl-sheet');if(_sh){var _k=Math.min(1,(window.innerWidth-24)/794);if(_k<1)_sh.style.zoom=_k;}
+  fitCopies();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitCopies);
   copyTitle='কিস্তি-রসিদ-'+d.receiptNo;
   window.scrollTo(0,0);
 }
