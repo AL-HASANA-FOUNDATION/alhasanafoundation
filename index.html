@@ -1379,14 +1379,14 @@ function adminLoginView(){
       (adminAuthMsg?'<p class="err">'+esc(adminAuthMsg)+'</p>':'')+'<div class="actions"><button class="btn primary" type="submit">পাসওয়ার্ড সেট করুন</button><button class="btn" type="button" data-a="adminBackLogin">← লগইনে ফিরুন</button></div>')+
       '</form></section>';
   }
-  return '<section class="card stack pinbox"><h2>কমিটি লগইন</h2><p class="muted">Admin / Moderator / Super Admin-এর জন্য। Super Admin: '+esc(SUPER_ADMIN_EMAIL)+'</p>'+
+  return '<section class="card stack pinbox"><h2>কমিটি লগইন</h2><p class="muted">Admin / Moderator / Super Admin-এর জন্য।</p>'+
     '<form data-form="adminLogin" class="stack tight"><div class="field"><label for="al-em">ইমেইল</label><input id="al-em" type="email" autocomplete="username" value="'+esc(adminAuthEmail)+'"></div>'+
     '<div class="field"><label for="al-pw">পাসওয়ার্ড</label><input id="al-pw" type="password" autocomplete="current-password"></div>'+
     (adminAuthMsg?'<p class="err">'+esc(adminAuthMsg)+'</p>':'')+
     '<button class="btn primary" type="submit">প্রবেশ করুন</button></form>'+
     '<div class="actions"><button class="btn sm" data-a="adminGoSetPw">পাসওয়ার্ড সেট / ভুলে গেছি</button></div>'+
     '<p class="small muted">'+ (isFb ? 'পাসওয়ার্ড ভুলে গেলে "পাসওয়ার্ড সেট"-এ গিয়ে "ইমেইলে লিংক পাঠান" চাপুন, Gmail-এ লিংক যাবে।' : 'ডেমো মোড: প্রথমবার "পাসওয়ার্ড সেট"-এ গিয়ে পাসওয়ার্ড বানাতে হবে। Firebase সংযুক্ত হলে ইমেইলে লিংক যাবে।') +'</p>'+
-    '<p class="small muted">PIN ১২৩৪ আর কাজ করে না।</p></section>';
+    '</section>';
 }
 function viewAdmin(){
   if(!authed || !curAdmin){
@@ -2108,7 +2108,6 @@ function copyBtns(a){
   if(a.status==='approved'&&appLoan(a))b+='<button class="btn sm primary" data-a="appcopy" data-id="'+a.id+'" data-v="final">চূড়ান্ত কপি (কিস্তিসহ)</button>';
   return '<div class="actions">'+b+'</div>';
 }
-function doPin(){adminAuthMsg='PIN ১২৩৪ আর কাজ করে না। ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।';adminAuthMode='login';render();}
 function doAdminLogin(){
   var emEl=document.getElementById('al-em'), pwEl=document.getElementById('al-pw');
   var em=(emEl?emEl.value.trim().toLowerCase():''); var pw=(pwEl?pwEl.value:'');
