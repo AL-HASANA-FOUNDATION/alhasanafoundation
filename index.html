@@ -1764,12 +1764,25 @@ function dayDiff(a,b){var pa=a.split('-').map(Number),pb=b.split('-').map(Number
 var myLoanId=null;
 function myLoan(){
   if(!myLoanAuth) return null;
-  if(myLoanAuth.fb){var _l=S.loans.find(function(l){return l.ins.some(function(i){return !i.paidOn;});})||S.loans[S.loans.length-1]||null;var _a=_l?(S.apps.find(function(a){return a.no===_l.appNo;})||S.apps[0]||null):(S.apps[0]||null);return {l:_l,app:_a,matched:!!(_l||_a)};}
+  if(FB.isAdmin) return {l:null,app:null,matched:false};
+  if(myLoanAuth.fb){
+    var myUid=FB.uid||'';
+    var myPh=toEn(myLoanAuth.phone||'');
+    function isMineLoan(l){ if(!l) return false; if(myUid && l.uid) return l.uid===myUid; if(myPh) return toEn(l.phone||'')===myPh; return false; }
+    function isMineApp(a){ if(!a) return false; if(myUid && a.uid) return a.uid===myUid; if(myPh) return toEn(a.phone||'')===myPh; return false; }
+    var mineLoans=S.loans.filter(isMineLoan);
+    var mineApps=S.apps.filter(isMineApp);
+    var _l=mineLoans.find(function(l){return l.ins && l.ins.some(function(i){return !i.paidOn;});})||mineLoans[mineLoans.length-1]||null;
+    var _a=null;
+    if(_l){ _a=mineApps.find(function(a){return String(a.no||'').toUpperCase()===String(_l.appNo||'').toUpperCase();})||null; }
+    if(!_a){ _a=mineApps[0]||null; }
+    if(_a && _l && String(_a.no||'').toUpperCase()!==String(_l.appNo||'').toUpperCase()){ _a=null; }
+    return {l:_l,app:_a,matched:!!(_l||_a)};
+  }
   var appNo=String(myLoanAuth.appNo||'').toUpperCase();
   var ph=toEn(myLoanAuth.phone||'');
   var app=S.apps.find(function(a){return String(a.no||'').toUpperCase()===appNo&&toEn(a.phone)===ph;});
   var loan=S.loans.find(function(l){return l.appNo&&String(l.appNo).toUpperCase()===appNo&&toWa(l.phone)===toWa(ph);});
-  if(!loan&&app&&app.status==='approved'){loan=S.loans.find(function(l){return toWa(l.phone)===toWa(ph);});}
   return {l:loan||null,app:app||null,matched:!!(loan||app)};
 }
 function myLoanHead(){
@@ -1879,7 +1892,7 @@ function viewMyLoan(){
     (myLoanErr?'<p class="err">'+esc(myLoanErr)+'</p>':'')+
     '<div class="actions"><button class="btn primary" type="submit">আমার ঋণ দেখুন</button></div></form>'+
     '<p class="small muted">আবেদন নম্বর আবেদন করার সময় পেয়েছিলেন। যেমন: AHF-2026-001</p>'+
-    '<p class="small muted">ডেমো দেখতে: মোবাইল <b>01700000001</b> + আবেদন নম্বর <b>AHF-2026-101</b> দিন।</p>'+
+    ''+
     '<p class="small">এখনো আবেদন করেননি? <a href="#apply">এখানে আবেদন করুন</a></p></section>';
   }
   var ml=myLoan(),t=todayStr();
@@ -2593,7 +2606,7 @@ function fbAuthChanged(u){
         var role2 = (em2===SUPER_ADMIN_EMAIL)?'super':normRole(ad.role);
         FB.uid=u.uid;FB.isAdmin=true;canPost=true;authed=true;fbAdminErr='';
         curAdmin={name:ad.name||u.displayName||'অ্যাডমিন',email:u.email||'',role:role2};
-        user={name:curAdmin.name,phone:''};myLoanAuth={name:curAdmin.name,phone:'',appNo:'',fb:true};
+        user={name:curAdmin.name,phone:''};myLoanAuth=null;
         fbWatchAdmin();
       }else{fbAdminErr='এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।';FB.auth.signOut();}
       FB.ready=true;render();
