@@ -1388,7 +1388,26 @@ function adminLoginView(){
     '<p class="small muted">'+ (isFb ? 'পাসওয়ার্ড ভুলে গেলে "পাসওয়ার্ড সেট"-এ গিয়ে "ইমেইলে লিংক পাঠান" চাপুন, Gmail-এ লিংক যাবে।' : 'ডেমো মোড: প্রথমবার "পাসওয়ার্ড সেট"-এ গিয়ে পাসওয়ার্ড বানাতে হবে। Firebase সংযুক্ত হলে ইমেইলে লিংক যাবে।') +'</p>'+
     '</section>';
 }
+
+function adminAls(){
+  var list = (typeof ALS_APPS!=='undefined'?ALS_APPS:[]);
+  if(!list.length) return '<div class="card stack"><h3>আলোকিত সমাজ - প্রতিযোগিতার আবেদন</h3><p class="muted">এখনো কোনো আবেদন জমা হয়নি।</p></div>';
+  var cards = list.slice().reverse().map(function(a){
+    var det = '<div class="small"><b>প্রতিযোগিতা:</b> '+esc(a.competition||'')+'</div>'
+      +'<div class="small"><b>কার জন্য:</b> '+esc(a.applicantLabel||a.applicant||'')+'</div>'
+      +'<div class="small"><b>নাম:</b> '+esc(a.name||'')+'</div>'
+      +'<div class="small"><b>জন্ম তারিখ:</b> '+esc(a.dob||'')+' • <b>বয়স:</b> '+(a.age!=null?bn(a.age)+' বছর':'')+'</div>'
+      +'<div class="small"><b>মোবাইল:</b> '+esc(a.mobile||'')+'</div>'
+      +'<div class="small"><b>ঠিকানা:</b> '+esc((a.village||'')+', '+(a.postOffice||'')+', '+(a.upazila||'')+', '+(a.district||''))+'</div>'
+      + (a.school?'<div class="small"><b>স্কুল/মাদ্রাসা:</b> '+esc(a.school)+' • <b>শ্রেণি:</b> '+esc(a.className||'')+'</div>':'')
+      + (a.guardianName?'<div class="small"><b>অভিভাবক:</b> '+esc(a.guardianName)+'</div>':'')
+      + '<div class="small muted">'+esc(a.at||'')+'</div>';
+    return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>'+esc(a.num||'')+'</b><button class="btn sm danger" data-a="als-del" data-id="'+esc(a.num||'')+'">মুছুন</button></div>'+det+'</div>';
+  }).join('');
+  return '<div class="card stack"><h3>আলোকিত সমাজ - প্রতিযোগিতার আবেদন</h3><p class="muted">মোট '+bn(list.length)+'টি আবেদন। এটা ঋণের আবেদন না, আলাদা তালিকা।</p></div>'+cards;
+}
 function viewAdmin(){
+
   if(!authed || !curAdmin){
     return adminLoginView();
   }
@@ -1397,7 +1416,7 @@ function viewAdmin(){
   var T=totals(),t=todayStr();
   var pendApps=S.apps.filter(function(a){return a.status==='submitted'||a.status==='under_review';}).length;
   var remCount=S.loans.filter(function(l){return remState(l);}).length;
-  var tabs=[['apps','আবেদন'+(pendApps?' ('+bn(pendApps)+')':'')],['loans','কিস্তি'],['rem','রিমাইন্ডার'+(remCount?' ('+bn(remCount)+')':'')],['notif','নোটিফিকেশন'],['fund','ফান্ড']];
+  var tabs=[['apps','আবেদন'+(pendApps?' ('+bn(pendApps)+')':'')],['als','আলোকিত সমাজ'+(typeof ALS_APPS!=='undefined'&&ALS_APPS.length?' ('+bn(ALS_APPS.length)+')':'')],['loans','কিস্তি'],['rem','রিমাইন্ডার'+(remCount?' ('+bn(remCount)+')':'')],['notif','নোটিফিকেশন'],['fund','ফান্ড']];
   if(isAdminRole()) tabs.push(['mem','কমিটি']);
   if(isSuperAdmin()) tabs.push(['pay','পেমেন্ট নম্বর']);
   tabs.push(['nasihat','নসিহত']);
@@ -1408,6 +1427,7 @@ function viewAdmin(){
   if(isModerator()) head+='<div class="demo">তুমি Moderator হিসেবে লগইন করেছো। তুমি আবেদন যাচাই, কিস্তি এন্ট্রি, নোটিফিকেশন আর নসিহত লিখতে পারবে। Approve, কাউকে যোগ/বাতিল, History আর Fund edit করতে পারবে না।</div>';
   var body='';
   if(adminTab==='apps')body=adminApps();
+  else if(adminTab==='als')body=adminAls();
   else if(adminTab==='loans')body=adminLoans();
   else if(adminTab==='rem')body=adminRem();
   else if(adminTab==='fund')body=adminFund(T);
@@ -2215,6 +2235,7 @@ document.addEventListener('click',function(e){
     case 'tdetail':typeOpen=Number(el.dataset.v);renderSheet();break;
     case 'tclose':typeOpen=-1;renderSheet();break;
     case 'open-als':typeOpen=-1;renderSheet();route='als';try{history.replaceState(null,'','#als');}catch(x){}render();window.scrollTo(0,0);break;
+    case 'als-del':(function(){var _n=el.dataset.id;if(typeof ALS_APPS!=='undefined'){ALS_APPS=ALS_APPS.filter(function(x){return x.num!==_n;});try{localStorage.setItem(ALS_KEY,JSON.stringify(ALS_APPS));}catch(e){}render();toast('আবেদন মুছে ফেলা হয়েছে।');}})();break;
     case 'loantype':typeOpen=-1;renderSheet();draft.type=el.dataset.v;lastApp=null;step=1;location.hash='#apply';break;
     case 'applyGeneral':lastApp=null;step=1;location.hash='#apply';break;
     case 'nasihatGoto':var _ng=document.getElementById(el.dataset.v);if(_ng)_ng.scrollIntoView({behavior:'smooth',block:'start'});break;
