@@ -1419,7 +1419,7 @@ function alsRows(a){
 }
 function alsWaMsg(a){
   var st=a.status||'submitted';
-  var m='আসসালামু আলাইকুম '+a.name+'।\nআলোকিত সমাজ ফাউন্ডেশন - '+a.competition+' প্রতিযোগিতার আবেদন ('+a.num+') ';
+  var m='আসসালামু আলাইকুম '+a.name+'।\nআল হাসানা ফাউন্ডেশন - আলোকিত সমাজ উদ্যোগ - '+a.competition+' প্রতিযোগিতার আবেদন ('+a.num+') ';
   m+=st==='approved'?'অনুমোদিত হয়েছে। ফাউন্ডেশন থেকে যোগাযোগ করা হবে।':st==='rejected'?'বাতিল হয়েছে।'+(a.reason?' কারণ: '+a.reason:''):st==='under_review'?'জমা হয়েছে, কমিটি যাচাই করছে।':'জমা হয়েছে।';
   return m+'\n— আল হাসানা ফাউন্ডেশন';
 }
@@ -2986,19 +2986,26 @@ function alsCheckHtml(){
     +'<div class="field"><label>মোবাইল নম্বর</label><input data-als-field="chkMobile" value="'+esc(ALS_STATE.chkMobile||'')+'" placeholder="০১XXXXXXXXX" inputmode="tel"></div>'
     +'<div class="actions"><button class="btn primary" data-als="check">অবস্থা দেখুন</button></div>'+res+'</section>';
 }
+function alsShowErr(){
+  render();
+  var m=ALS_STATE.err;
+  setTimeout(function(){var e=document.getElementById('als-err');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'center'});},60);
+  if(m)toast(m,6000);
+}
+function alsScrollTo(id){setTimeout(function(){var e=document.getElementById(id);if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
 function alsSubmitRec(base){
   var mk=alsDigits(base.mobile);
   function done(rec){ALS_STATE.busy=false;ALS_LAST=rec;ALS_STATE.submitted={num:rec.num,id:alsKey(rec),competition:rec.competition,applicantLabel:rec.applicantLabel,name:rec.name};render();window.scrollTo(0,0);}
   function mkNum(n){return 'ALS-2026-'+String(n).padStart(3,'0');}
   if(FB.cfg){
-    if(!FB.db){ALS_STATE.err='সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';render();window.scrollTo(0,0);return;}
+    if(!FB.db){ALS_STATE.err='সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';alsShowErr();return;}
     if(ALS_STATE.busy)return;ALS_STATE.busy=true;toast('জমা হচ্ছে…');
     var ref=FB.db.doc('meta/alsCounter'),out=null;
     FB.db.runTransaction(function(tx){return tx.get(ref).then(function(d){
       var n=(d.exists?Number(d.data().n)||0:0)+1,num=mkNum(n),id=num+'_'+mk;
       var rec=JSON.parse(JSON.stringify(Object.assign({},base,{num:num,id:id,mobileKey:mk,status:'submitted',reason:'',createdAt:Date.now()})));
       tx.set(ref,{n:n});tx.set(FB.db.collection('alsApps').doc(id),rec);out=rec;
-    });}).then(function(){done(out);}).catch(function(e){ALS_STATE.busy=false;ALS_STATE.err='জমা দেওয়া যায়নি ('+fbMsg(e)+')। আবার চেষ্টা করুন।';render();window.scrollTo(0,0);});
+    });}).then(function(){done(out);}).catch(function(e){ALS_STATE.busy=false;ALS_STATE.err=(e&&e.code==='permission-denied')?'জমা দেওয়া যায়নি: সার্ভারের অনুমতি নেই। (অ্যাডমিন: Firestore Rules-এ আলোকিত সমাজের অংশটা Publish করা হয়েছে কি না দেখুন।)':'জমা দেওয়া যায়নি ('+fbMsg(e)+')। আবার চেষ্টা করুন।';alsShowErr();});
   }else{
     var mx=0;ALS_APPS.forEach(function(x){var n=parseInt(String(x.num||'').replace(/\D/g,'').slice(4),10)||0;if(n>mx)mx=n;});
     var num=mkNum(mx+1);
@@ -3009,7 +3016,7 @@ function alsSubmitRec(base){
 function viewAls(){
   if(ALS_STATE.submitted){
     var s=ALS_STATE.submitted;
-    return '<h2>আলোকিত সমাজ ফাউন্ডেশন</h2><section class="card stack" style="text-align:center"><div style="font-size:42px">✓</div><h3>ধন্যবাদ, আবেদন জমা হয়েছে</h3><p class="muted">ফাউন্ডেশন থেকে যোগাযোগ করা হবে।</p><p class="small"><b>আবেদন নম্বরটি লিখে রাখুন বা ছবি সেভ করুন।</b> পরে আবেদন নম্বর ও মোবাইল নম্বর দিয়ে অবস্থা দেখতে পারবেন।</p><div class="card stack" style="background:var(--surface2);text-align:left"><div><b>আবেদন নম্বর: </b>'+esc(s.num)+'</div><div><b>প্রতিযোগিতা: </b>'+esc(s.competition)+'</div><div><b>কার জন্য: </b>'+esc(s.applicantLabel)+'</div><div><b>নাম: </b>'+esc(s.name)+'</div></div><div class="actions"><button class="btn primary" data-a="als-img" data-id="'+esc(s.id||'')+'">ছবি সেভ</button><button class="btn" data-a="als-copy" data-id="'+esc(s.id||'')+'">কপি (PDF)</button><button class="btn" data-als="reset">আরেকটি আবেদন</button><button class="btn" data-als="back">সেবা পাতায় ফিরুন</button></div></section>'+alsCheckHtml();
+    return '<h2>আলোকিত সমাজ উদ্যোগ</h2><p class="muted" style="margin-top:-6px">আল হাসানা ফাউন্ডেশন</p><section class="card stack" style="text-align:center"><div style="font-size:42px">✓</div><h3>ধন্যবাদ, আবেদন জমা হয়েছে</h3><p class="muted">ফাউন্ডেশন থেকে যোগাযোগ করা হবে।</p><p class="small"><b>আবেদন নম্বরটি লিখে রাখুন বা ছবি সেভ করুন।</b> পরে আবেদন নম্বর ও মোবাইল নম্বর দিয়ে অবস্থা দেখতে পারবেন।</p><div class="card stack" style="background:var(--surface2);text-align:left"><div><b>আবেদন নম্বর: </b>'+esc(s.num)+'</div><div><b>প্রতিযোগিতা: </b>'+esc(s.competition)+'</div><div><b>কার জন্য: </b>'+esc(s.applicantLabel)+'</div><div><b>নাম: </b>'+esc(s.name)+'</div></div><div class="actions"><button class="btn primary" data-a="als-img" data-id="'+esc(s.id||'')+'">ছবি সেভ</button><button class="btn" data-a="als-copy" data-id="'+esc(s.id||'')+'">কপি (PDF)</button><button class="btn" data-als="reset">আরেকটি আবেদন</button><button class="btn" data-als="back">সেবা পাতায় ফিরুন</button></div></section>'+alsCheckHtml();
   }
   var comps=[['moktob','মক্তব','মক্তবের শিক্ষার্থীদের জন্য।'],['quran-shikkha','কুরআন শিক্ষা','কুরআন পড়া ও শেখার প্রতিযোগিতা।'],['quiz','ইসলামিক কুইজ','ইসলাম নিয়ে মজার প্রশ্নোত্তর।'],['namaz','নামাজ প্রতিযোগিতা','নামাজ শেখা ও আদায়ের প্রতিযোগিতা।'],['hifz','কুরআন হিফজ','মুখস্থ করা অংশ শোনানোর প্রতিযোগিতা।'],['other','অন্যান্য','উপরের তালিকায় না থাকলে এখানে লিখুন।']];
   var compHtml=comps.map(function(c){var sel=ALS_STATE.competition===c[0];return '<button type="button" data-als="comp" data-v="'+c[0]+'" class="card" style="text-align:left;cursor:pointer;'+(sel?'border-color:var(--accent);background:var(--accent-soft)':'')+'"><b>'+c[1]+'</b><div class="small muted">'+c[2]+'</div>'+(sel?'<div class="small" style="color:var(--accent)"><b>✓ বাছাই করা</b></div>':'')+'</button>';}).join('');
@@ -3020,11 +3027,11 @@ function viewAls(){
   if(ALS_STATE.competition==='other'){otherHtml='<div class="field"><label>কোন প্রতিযোগিতা চান লিখুন</label><input data-als-field="other" value="'+esc(ALS_STATE.other)+'" placeholder="যেমন: সিরাত আলোচনা"></div>';}
   var appHtml='';
   if(ALS_STATE.competition){
-    appHtml='<div class="card stack"><h3>২. কার জন্য আবেদন</h3><div class="actions"><button type="button" data-als="applicant" data-v="self" class="btn '+(ALS_STATE.applicant==='self'?'primary':'')+'">আমার জন্য</button><button type="button" data-als="applicant" data-v="child" class="btn '+(ALS_STATE.applicant==='child'?'primary':'')+'">আমার সন্তানের জন্য</button></div></div>';
+    appHtml='<div class="card stack" id="als-step2" style="scroll-margin-top:80px"><h3>২. কার জন্য আবেদন</h3><div class="actions"><button type="button" data-als="applicant" data-v="self" class="btn '+(ALS_STATE.applicant==='self'?'primary':'')+'">আমার জন্য</button><button type="button" data-als="applicant" data-v="child" class="btn '+(ALS_STATE.applicant==='child'?'primary':'')+'">আমার সন্তানের জন্য</button></div></div>';
   }
   var formHtml='';
   if(ALS_STATE.applicant==='self'){
-    formHtml='<div class="card stack"><h3>৩. তথ্য</h3>'
+    formHtml='<div class="card stack" id="als-step3" style="scroll-margin-top:80px"><h3>৩. তথ্য</h3>'
     +'<div class="field"><label>নিজের নাম</label><input data-als-field="name" value="'+esc(ALS_STATE.name)+'" placeholder="পুরো নাম"></div>'
     +'<div class="field"><label>জন্ম তারিখ</label><input type="date" data-als-field="dobSelf" value="'+esc(ALS_STATE.dobSelf)+'"></div>'
     +'<div class="card" style="background:var(--surface2)"><b>বয়স: </b><span id="als-age">'+(ageSelf===null?'জন্ম তারিখ দিলে বয়স এখানে অটো হিসাব হয়ে দেখা যাবে':ageSelf+' বছর')+'</span></div>'
@@ -3036,7 +3043,7 @@ function viewAls(){
     +'</div>';
   }
   if(ALS_STATE.applicant==='child'){
-    formHtml='<div class="card stack"><h3>৩. তথ্য</h3>'
+    formHtml='<div class="card stack" id="als-step3" style="scroll-margin-top:80px"><h3>৩. তথ্য</h3>'
     +'<div class="field"><label>শিশুর নাম</label><input data-als-field="childName" value="'+esc(ALS_STATE.childName)+'" placeholder="শিশুর পুরো নাম"></div>'
     +'<div class="field"><label>শিশুর জন্ম তারিখ</label><input type="date" data-als-field="dobChild" value="'+esc(ALS_STATE.dobChild)+'"></div>'
     +'<div class="card" style="background:var(--surface2)"><b>বয়স: </b><span id="als-age">'+(ageChild===null?'জন্ম তারিখ দিলে বয়স এখানে অটো হিসাব হয়ে দেখা যাবে':ageChild+' বছর')+'</span></div>'
@@ -3052,9 +3059,9 @@ function viewAls(){
   }
   var agreeHtml='';
   if(ALS_STATE.applicant){
-    agreeHtml='<div class="card stack"><h3>ঘোষণা ও অঙ্গীকার</h3><p class="small">আমি জেনে বুঝে ঘোষণা করছি যে, আমার দেওয়া সকল তথ্য সঠিক। কোনো তথ্য ভুল প্রমাণিত হলে আমার আবেদন বাতিল হবে। আমি আলোকিত সমাজ ফাউন্ডেশনের সকল নিয়ম কানুন মেনে চলবো। প্রতিযোগিতার সময় শৃঙ্খলা বজায় রাখবো। নির্ধারিত সময়ে উপস্থিত থাকবো। কোনো কারণে উপস্থিত হতে না পারলে আগেই ফাউন্ডেশনকে জানাবো। প্রতিযোগিতার ব্যাপারে বিচারক ও ফাউন্ডেশনের সিদ্ধান্তই চূড়ান্ত বলে মেনে নিবো। সন্তানের জন্য আবেদন হলে, আমি অভিভাবক হিসেবে সম্মতি দিচ্ছি যে, আমার সন্তান এই প্রতিযোগিতায় অংশ নিবে এবং আমি তার উপস্থিতি ও শৃঙ্খলার দায়িত্ব নিবো। আমি উপরোক্ত সকল শর্ত পড়ে বুঝে মেনে নিয়ে আবেদন করছি।</p><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-als-field="agreed" '+(ALS_STATE.agreed?'checked':'')+' style="width:20px;height:20px;margin-top:2px"><b>আমি সকল শর্ত মেনে নিলাম।</b></label><p class="small" style="color:'+(ALS_STATE.agreed?'#15803D':'#991B1B')+'">'+(ALS_STATE.agreed?'✓ টিক দেওয়া হয়েছে। এখন জমা দিন বাটনে চাপ দিন।':'টিক না দিলে জমা হবে না।')+'</p></div>';
+    agreeHtml='<div class="card stack"><h3>ঘোষণা ও অঙ্গীকার</h3><p class="small">আমি জেনে বুঝে ঘোষণা করছি যে, আমার দেওয়া সকল তথ্য সঠিক। কোনো তথ্য ভুল প্রমাণিত হলে আমার আবেদন বাতিল হবে। আমি আল হাসানা ফাউন্ডেশনের আলোকিত সমাজ উদ্যোগের সকল নিয়ম কানুন মেনে চলবো। প্রতিযোগিতার সময় শৃঙ্খলা বজায় রাখবো। নির্ধারিত সময়ে উপস্থিত থাকবো। কোনো কারণে উপস্থিত হতে না পারলে আগেই ফাউন্ডেশনকে জানাবো। প্রতিযোগিতার ব্যাপারে বিচারক ও ফাউন্ডেশনের সিদ্ধান্তই চূড়ান্ত বলে মেনে নিবো। সন্তানের জন্য আবেদন হলে, আমি অভিভাবক হিসেবে সম্মতি দিচ্ছি যে, আমার সন্তান এই প্রতিযোগিতায় অংশ নিবে এবং আমি তার উপস্থিতি ও শৃঙ্খলার দায়িত্ব নিবো। আমি উপরোক্ত সকল শর্ত পড়ে বুঝে মেনে নিয়ে আবেদন করছি।</p><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-als-field="agreed" '+(ALS_STATE.agreed?'checked':'')+' style="width:20px;height:20px;margin-top:2px"><b>আমি সকল শর্ত মেনে নিলাম।</b></label><p class="small" style="color:'+(ALS_STATE.agreed?'#15803D':'#991B1B')+'">'+(ALS_STATE.agreed?'✓ টিক দেওয়া হয়েছে। এখন জমা দিন বাটনে চাপ দিন।':'টিক না দিলে জমা হবে না।')+'</p></div>';
   }
-  var errHtml=ALS_STATE.err?'<div class="card" style="background:#FEE2E2;color:#991B1B"><b>'+esc(ALS_STATE.err)+'</b></div>':'';
+  var errHtml=ALS_STATE.err?'<div id="als-err" class="card" style="background:#FEE2E2;color:#991B1B"><b>'+esc(ALS_STATE.err)+'</b></div>':'';
   var submitHtml='';
   if(ALS_STATE.applicant){submitHtml='<div class="actions"><button class="btn primary" data-als="submit">জমা দিন</button><button class="btn" data-als="back">পিছনে</button></div>';}
   return '<h2>প্রতিযোগিতায় অংশ নিন</h2><p class="muted">এটা ঋণ না, এটা প্রতিযোগিতা। জামানতদার, ব্যাংক চেক, টাকা কিছুই লাগবে না।</p><div class="card stack"><h3>১. কোন প্রতিযোগিতায় অংশ নিতে চান?</h3><div class="grid2" style="display:grid;gap:10px">'+compHtml+'</div>'+otherHtml+'</div>'+appHtml+formHtml+agreeHtml+errHtml+submitHtml+alsCheckHtml();
@@ -3063,34 +3070,34 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-als]');
   if(!b)return;
   var act=b.getAttribute('data-als');
-  if(act==='comp'){ALS_STATE.competition=b.getAttribute('data-v')||'';ALS_STATE.err='';render();}
-  else if(act==='applicant'){ALS_STATE.applicant=b.getAttribute('data-v')||'';ALS_STATE.err='';render();}
+  if(act==='comp'){ALS_STATE.competition=b.getAttribute('data-v')||'';ALS_STATE.err='';render();alsScrollTo('als-step2');}
+  else if(act==='applicant'){ALS_STATE.applicant=b.getAttribute('data-v')||'';ALS_STATE.err='';render();alsScrollTo('als-step3');}
   else if(act==='back'){route='seba';try{history.replaceState(null,'','#seba');}catch(x){}render();window.scrollTo(0,0);}
   else if(act==='reset'){alsReset();}
   else if(act==='check'){alsCheck();}
   else if(act==='submit'){
     ALS_STATE.err='';
     var compLabel=ALS_STATE.competition==='other'?ALS_STATE.other.trim():alsCompTitle(ALS_STATE.competition);
-    if(!ALS_STATE.competition){ALS_STATE.err='প্রতিযোগিতা বাছুন।';render();window.scrollTo(0,0);return;}
-    if(ALS_STATE.competition==='other'&&!ALS_STATE.other.trim()){ALS_STATE.err='কোন প্রতিযোগিতা চান লিখুন।';render();window.scrollTo(0,0);return;}
-    if(!ALS_STATE.applicant){ALS_STATE.err='কার জন্য আবেদন বাছুন।';render();window.scrollTo(0,0);return;}
+    if(!ALS_STATE.competition){ALS_STATE.err='প্রতিযোগিতা বাছুন।';alsShowErr();return;}
+    if(ALS_STATE.competition==='other'&&!ALS_STATE.other.trim()){ALS_STATE.err='কোন প্রতিযোগিতা চান লিখুন।';alsShowErr();return;}
+    if(!ALS_STATE.applicant){ALS_STATE.err='কার জন্য আবেদন বাছুন।';alsShowErr();return;}
     if(ALS_STATE.applicant==='self'){
-      if(!ALS_STATE.name.trim()){ALS_STATE.err='নাম লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.dobSelf){ALS_STATE.err='জন্ম তারিখ বাছুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.mobile.trim()){ALS_STATE.err='মোবাইল নম্বর লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.village.trim()||!ALS_STATE.postOffice.trim()||!ALS_STATE.upazila.trim()||!ALS_STATE.district.trim()){ALS_STATE.err='ঠিকানা পুরো লিখুন।';render();window.scrollTo(0,0);return;}
+      if(!ALS_STATE.name.trim()){ALS_STATE.err='নাম লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.dobSelf){ALS_STATE.err='জন্ম তারিখ বাছুন।';alsShowErr();return;}
+      if(!ALS_STATE.mobile.trim()){ALS_STATE.err='মোবাইল নম্বর লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.village.trim()||!ALS_STATE.postOffice.trim()||!ALS_STATE.upazila.trim()||!ALS_STATE.district.trim()){ALS_STATE.err='ঠিকানা পুরো লিখুন।';alsShowErr();return;}
     } else {
-      if(!ALS_STATE.childName.trim()){ALS_STATE.err='শিশুর নাম লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.dobChild){ALS_STATE.err='শিশুর জন্ম তারিখ বাছুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.school.trim()){ALS_STATE.err='স্কুল বা মাদ্রাসার নাম লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.className.trim()){ALS_STATE.err='শ্রেণি লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.guardianName.trim()){ALS_STATE.err='অভিভাবকের নাম লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.guardianMobile.trim()){ALS_STATE.err='অভিভাবকের মোবাইল নম্বর লিখুন।';render();window.scrollTo(0,0);return;}
-      if(!ALS_STATE.village.trim()||!ALS_STATE.postOffice.trim()||!ALS_STATE.upazila.trim()||!ALS_STATE.district.trim()){ALS_STATE.err='ঠিকানা পুরো লিখুন।';render();window.scrollTo(0,0);return;}
+      if(!ALS_STATE.childName.trim()){ALS_STATE.err='শিশুর নাম লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.dobChild){ALS_STATE.err='শিশুর জন্ম তারিখ বাছুন।';alsShowErr();return;}
+      if(!ALS_STATE.school.trim()){ALS_STATE.err='স্কুল বা মাদ্রাসার নাম লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.className.trim()){ALS_STATE.err='শ্রেণি লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.guardianName.trim()){ALS_STATE.err='অভিভাবকের নাম লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.guardianMobile.trim()){ALS_STATE.err='অভিভাবকের মোবাইল নম্বর লিখুন।';alsShowErr();return;}
+      if(!ALS_STATE.village.trim()||!ALS_STATE.postOffice.trim()||!ALS_STATE.upazila.trim()||!ALS_STATE.district.trim()){ALS_STATE.err='ঠিকানা পুরো লিখুন।';alsShowErr();return;}
     }
-    if(!ALS_STATE.agreed){ALS_STATE.err='শর্তে টিক দিতে হবে।';render();window.scrollTo(0,0);return;}
+    if(!ALS_STATE.agreed){ALS_STATE.err='শর্তে টিক দিতে হবে।';alsShowErr();return;}
     var _mk=alsDigits(ALS_STATE.applicant==='self'?ALS_STATE.mobile:ALS_STATE.guardianMobile);
-    if(_mk.length<10){ALS_STATE.err='সঠিক মোবাইল নম্বর লিখুন (১১ সংখ্যা)।';render();window.scrollTo(0,0);return;}
+    if(_mk.length<10){ALS_STATE.err='সঠিক মোবাইল নম্বর লিখুন (১১ সংখ্যা)।';alsShowErr();return;}
     var recBase={competition:compLabel,competition_id:ALS_STATE.competition,applicant:ALS_STATE.applicant,applicantLabel:ALS_STATE.applicant==='self'?'আমার জন্য':'আমার সন্তানের জন্য',name:ALS_STATE.applicant==='self'?ALS_STATE.name.trim():ALS_STATE.childName.trim(),dob:ALS_STATE.applicant==='self'?ALS_STATE.dobSelf:ALS_STATE.dobChild,age:alsCalcAge(ALS_STATE.applicant==='self'?ALS_STATE.dobSelf:ALS_STATE.dobChild),mobile:ALS_STATE.applicant==='self'?ALS_STATE.mobile.trim():ALS_STATE.guardianMobile.trim(),village:ALS_STATE.village.trim(),postOffice:ALS_STATE.postOffice.trim(),upazila:ALS_STATE.upazila.trim(),district:ALS_STATE.district.trim(),school:ALS_STATE.school.trim(),className:ALS_STATE.className.trim(),guardianName:ALS_STATE.guardianName.trim(),at:new Date().toISOString()};
     alsSubmitRec(recBase);
   }
