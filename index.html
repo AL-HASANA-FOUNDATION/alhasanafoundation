@@ -1339,6 +1339,8 @@ function adminEmail(){return curAdmin?curAdmin.email:'';}
 function addHistory(action,target,detail){
   if(!Array.isArray(S.history))S.history=[];
   S.history.unshift({id:'H'+Date.now()+Math.floor(Math.random()*1000),at:Date.now(),by:curAdmin?curAdmin.name:'সিস্টেম',byEmail:curAdmin?curAdmin.email:'',role:curAdmin?curAdmin.role:'',action:action,target:target||'',detail:detail||''});
+  var _h=S.history[0];
+  if(FB.cfg&&FB.db&&FB.isAdmin&&isModerator()){try{FB.db.collection('history').doc(_h.id).set(JSON.parse(JSON.stringify(_h))).catch(function(){});}catch(e){}}
   if(S.history.length>200)S.history=S.history.slice(0,200);
 }
 function nasihatById(id){return (S.nasihats||[]).filter(function(x){return x.id===id;})[0]||null;}
@@ -2704,7 +2706,7 @@ function fbWatchAdmin(){
   fbWatch(FB.unsubs,'nasihats',FB.db.collection('nasihats'),function(a){if(a.length)S.nasihats=a;});
   fbWatch(FB.unsubs,'admins',FB.db.collection('admins'),function(a){if(a.length)S.admins=a;});
   fbWatch(FB.unsubs,'alsApps',FB.db.collection('alsApps'),function(a){ALS_APPS=a.sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0);});});
-  fbWatch(FB.unsubs,'history',FB.db.collection('history').orderBy('at','desc').limit(100),function(a){if(a.length)S.history=a;});
+  if(!isModerator())fbWatch(FB.unsubs,'history',FB.db.collection('history').orderBy('at','desc').limit(100),function(a){if(a.length)S.history=a;});
 }
 /* ডাটা বদলালে শুধু বদলানো অংশ ক্লাউডে লেখা হয় */
 function fbSave(){
@@ -2726,7 +2728,7 @@ function fbSave(){
     push('donations',S.donations,true);
     push('nasihats',S.nasihats,true);
     push('admins',S.admins,true);
-    push('history',S.history.slice(0,100),true);
+    if(!isModerator())push('history',S.history.slice(0,100),true);
     if(FB.loaded.alsApps)push('alsApps',ALS_APPS,true);
     if(FB.loaded.loans){
       var ben=S.loans.map(function(l){return {id:l.id,name:l.consent?l.name:'',amount:l.amount,disbursed:l.disbursed,consent:!!l.consent};});
