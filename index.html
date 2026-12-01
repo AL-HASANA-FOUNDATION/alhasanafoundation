@@ -1346,11 +1346,13 @@ function isModerator(){return curRole()==='moderator';}
 function isAdminRole(){return curRole()==='admin'||curRole()==='super';}
 function canApprove(){return isAdminRole();}
 function canManageCommittee(){return isAdminRole();}
-function canManageModerators(){return isAdminRole();}
+function isSuperRole(){return curRole()==='super';}
+function canAlsAll(){return !!curAdmin;}
+function canManageModerators(){return isSuperRole();}
 function canManageAdmins(){return curRole()==='super';}
-function canViewHistory(){return isAdminRole();}
-function canEditFund(){return isAdminRole();}
-function canDeleteNasihat(){return isAdminRole();}
+function canViewHistory(){return isSuperRole();}
+function canEditFund(){return isSuperRole();}
+function canDeleteNasihat(){return !!curAdmin;}
 function roleLabel(r){if(r==='super')return 'Super Admin';if(r==='moderator')return 'Moderator';return 'Admin';}
 function normRole(r){var x=String(r||'').toLowerCase();if(x==='moderator')return 'moderator';if(x==='super')return 'super';return 'admin';}
 function adminName(){return curAdmin?curAdmin.name:'অ্যাডমিন';}
@@ -1359,7 +1361,7 @@ function addHistory(action,target,detail){
   if(!Array.isArray(S.history))S.history=[];
   S.history.unshift({id:'H'+Date.now()+Math.floor(Math.random()*1000),at:Date.now(),by:curAdmin?curAdmin.name:'সিস্টেম',byEmail:curAdmin?curAdmin.email:'',role:curAdmin?curAdmin.role:'',action:action,target:target||'',detail:detail||''});
   var _h=S.history[0];
-  if(FB.cfg&&FB.db&&FB.isAdmin&&isModerator()){try{FB.db.collection('history').doc(_h.id).set(JSON.parse(JSON.stringify(_h))).catch(function(){});}catch(e){}}
+  if(FB.cfg&&FB.db&&FB.isAdmin&&!isSuperRole()){try{FB.db.collection('history').doc(_h.id).set(JSON.parse(JSON.stringify(_h))).catch(function(){});}catch(e){}}
   if(S.history.length>200)S.history=S.history.slice(0,200);
 }
 function nasihatById(id){return (S.nasihats||[]).filter(function(x){return x.id===id;})[0]||null;}
@@ -1455,10 +1457,10 @@ function alsCard(a){
   var act='';
   if(st==='submitted')act+='<button class="btn sm primary" data-a="als-st" data-v="review" data-id="'+esc(k)+'">যাচাই শুরু</button>';
   if(st==='submitted'||st==='under_review')act+='<button class="btn sm primary" data-a="als-st" data-v="approve" data-id="'+esc(k)+'">অনুমোদন</button><button class="btn sm danger" data-a="als-st" data-v="reject" data-id="'+esc(k)+'">বাতিল</button>';
-  if((st==='approved'||st==='rejected')&&isAdminRole())act+='<button class="btn sm" data-a="als-st" data-v="reopen" data-id="'+esc(k)+'">আবার যাচাইয়ে নিন</button>';
+  if((st==='approved'||st==='rejected')&&canAlsAll())act+='<button class="btn sm" data-a="als-st" data-v="reopen" data-id="'+esc(k)+'">আবার যাচাইয়ে নিন</button>';
   var tools='<button class="btn sm" data-a="als-copy" data-id="'+esc(k)+'">কপি (PDF / প্রিন্ট)</button><button class="btn sm" data-a="als-img" data-id="'+esc(k)+'">ছবি সেভ</button>'
     +(a.mobile?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(waLink(a.mobile,alsWaMsg(a)))+'">WhatsApp-এ জানান</a>':'')
-    +(isAdminRole()?'<button class="btn sm danger" data-a="als-del" data-id="'+esc(k)+'">মুছুন</button>':'');
+    +(canAlsAll()?'<button class="btn sm danger" data-a="als-del" data-id="'+esc(k)+'">মুছুন</button>':'');
   return '<div class="card stack">'+head+'<div class="stack tight">'+det+'</div>'+ta+(act?'<div class="actions">'+act+'</div>':'')+'<div class="actions">'+tools+'</div></div>';
 }
 function alsListHtml(){
@@ -1484,7 +1486,7 @@ function alsSetStatus(id,v){
   if(!authed||!curAdmin){toast('অ্যাডমিন লগইন দরকার।');return;}
   var r=alsFind(id);if(!r)return;
   var ta=document.getElementById('als-reason-'+id),reason=ta?ta.value.trim():(r.reason||'');
-  if(v==='reopen'&&!isAdminRole()){toast('এটা শুধু Admin / Super Admin করতে পারবেন।');return;}
+  if(v==='reopen'&&!canAlsAll()){toast('অ্যাডমিন লগইন দরকার।');return;}
   if(v==='reject'&&!reason){toast('বাতিল করতে কারণ লিখতে হবে।');return;}
   var to=v==='review'?'under_review':v==='approve'?'approved':v==='reject'?'rejected':'under_review';
   r.status=to;r.reason=reason;r.decidedBy=curAdmin.name||'';r.decidedByEmail=curAdmin.email||'';r.decidedRole=curRole();r.decidedAt=Date.now();
@@ -1494,7 +1496,7 @@ function alsSetStatus(id,v){
   render();
 }
 function alsDelete(id){
-  if(!isAdminRole()){toast('মোছা শুধু Admin / Super Admin করতে পারবেন।');return;}
+  if(!canAlsAll()){toast('অ্যাডমিন লগইন দরকার।');return;}
   var r=alsFind(id);if(!r)return;
   if(!window.confirm(r.num+' ('+r.name+') মুছে ফেলবেন? এটা ফেরানো যাবে না।'))return;
   ALS_APPS=ALS_APPS.filter(function(x){return alsKey(x)!==id;});
@@ -1576,19 +1578,21 @@ function viewAdmin(){
     return adminLoginView();
   }
   if(isModerator() && (adminTab==='mem'||adminTab==='history'||adminTab==='admins')) adminTab='apps';
+  if(!isSuperRole() && (adminTab==='fund'||adminTab==='history'||adminTab==='admins')) adminTab='apps';
   if(!isSuperAdmin() && adminTab==='pay') adminTab='apps';
   var T=totals(),t=todayStr();
   var pendApps=S.apps.filter(function(a){return a.status==='submitted'||a.status==='under_review';}).length;
   var remCount=S.loans.filter(function(l){return remState(l);}).length;
-  var tabs=[['apps','আবেদন'+(pendApps?' ('+bn(pendApps)+')':'')],['als','আলোকিত সমাজ'+(typeof ALS_APPS!=='undefined'&&alsPend()?' ('+bn(alsPend())+')':'')],['loans','কিস্তি'],['rem','রিমাইন্ডার'+(remCount?' ('+bn(remCount)+')':'')],['notif','নোটিফিকেশন'],['fund','ফান্ড']];
+  var tabs=[['apps','আবেদন'+(pendApps?' ('+bn(pendApps)+')':'')],['als','আলোকিত সমাজ'+(typeof ALS_APPS!=='undefined'&&alsPend()?' ('+bn(alsPend())+')':'')],['loans','কিস্তি'],['rem','রিমাইন্ডার'+(remCount?' ('+bn(remCount)+')':'')],['notif','নোটিফিকেশন']];
+  if(isSuperRole()) tabs.push(['fund','ফান্ড']);
   if(isAdminRole()) tabs.push(['mem','কমিটি']);
   if(isSuperAdmin()) tabs.push(['pay','পেমেন্ট নম্বর']);
   tabs.push(['nasihat','নসিহত']);
-  if(isAdminRole()) tabs.push(['history','History']);
-  if(isAdminRole()) tabs.push(['admins', isSuperAdmin()?'Admin & Moderator':'Moderator']);
+  if(isSuperRole()) tabs.push(['history','History']);
+  if(isSuperRole()) tabs.push(['admins','Admin & Moderator']);
   var head='<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">অ্যাডমিন প্যানেল</h2><div class="small muted">লগইন: '+esc(curAdmin.name)+' • '+esc(curAdmin.email)+' • '+roleLabel(curRole())+'</div></div><button class="btn sm danger" data-a="logout">লগআউট</button></div>'+
     '<div class="subtabs">'+tabs.map(function(x){return '<button class="chip" data-a="atab" data-v="'+x[0]+'" aria-pressed="'+(adminTab===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
-  if(isModerator()) head+='<div class="demo">তুমি Moderator হিসেবে লগইন করেছো। তুমি আবেদন যাচাই, কিস্তি এন্ট্রি, নোটিফিকেশন আর নসিহত লিখতে পারবে। আলোকিত সমাজের আবেদন অনুমোদন/বাতিল করতে পারবে। ঋণ Approve, কাউকে যোগ/বাতিল, History আর Fund edit করতে পারবে না।</div>';
+  if(isModerator()) head+='<div class="demo">তুমি Moderator হিসেবে লগইন করেছো। তুমি লোন আবেদনে যাচাই শুরু, কিস্তি এন্ট্রি, নোটিফিকেশন পাঠানো, নসিহত লেখা ও মোছা আর আলোকিত সমাজের সব কাজ করতে পারবে। ঋণ অনুমোদন বা বাতিল, কমিটি, Fund, History, পেমেন্ট নম্বর আর Admin / Moderator ম্যানেজ করতে পারবে না।</div>';
   var body='';
   if(adminTab==='apps')body=adminApps();
   else if(adminTab==='als')body=adminAls();
@@ -1616,7 +1620,7 @@ function adminNasihat(){
     '<div class="field"><label for="ns-source">সূত্র (যেমন: সূরা বাকারা, আয়াত 245)</label><input id="ns-source" autocomplete="off" value="'+esc(editing?editing.source:'')+'"></div>'+
     '<div class="field"><label for="ns-body">বিস্তারিত লেখা (প্রতি প্যারা নতুন লাইনে)</label><textarea id="ns-body" rows="6">'+esc(editing?editing.body:'')+'</textarea></div>'+
     '<div class="actions"><button class="btn primary" type="submit">'+(editing?'আপডেট করুন':'যোগ করুন')+'</button>'+(editing?'<button class="btn" type="button" data-a="nasihatCancel">বাতিল</button>':'')+'</div>'+
-    '<p class="small muted">সেভ দিলেই Firebase/ডেমোতে সেভ হবে, সবার ফোনে সঙ্গে সঙ্গে চলে যাবে।'+(isModerator()?' Moderator হিসেবে আপনি লিখতে / এডিট করতে পারবেন, কিন্তু মুছতে পারবেন না।':'')+'</p></form>';
+    '<p class="small muted">সেভ দিলেই Firebase/ডেমোতে সেভ হবে, সবার ফোনে সঙ্গে সঙ্গে চলে যাবে।'+''+'</p></form>';
   var list='<div class="stack tight">'+(S.nasihats||[]).map(function(n){
     var delBtn = canDeleteNasihat() ? '<button class="btn sm '+(pending==='nasihat'+n.id?'danger':'')+'" data-a="nasihatDel" data-id="'+n.id+'">'+(pending==='nasihat'+n.id?'নিশ্চিত করুন':'মুছুন')+'</button>' : '<span class="small muted">মোছা শুধু Admin করতে পারবেন</span>';
     return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><b>'+esc(n.title)+'</b><div class="small muted">'+esc(n.cat)+' • '+esc(n.source||'')+' • '+esc(n.by||'')+'</div><p class="small" style="margin-top:6px;white-space:pre-wrap">'+esc(String(n.quote||'').slice(0,160))+'</p></div><div class="actions" style="flex:none"><button class="btn sm" data-a="nasihatEdit" data-id="'+n.id+'">এডিট</button>'+delBtn+'</div></div></div>';
@@ -1655,7 +1659,7 @@ function adminHistory(){
   var list=(S.history||[]).map(function(h){
     return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><b>'+esc(h.action)+' — '+esc(h.target||'')+'</b><div class="small muted">'+esc(h.by||'')+' ('+esc(h.byEmail||'')+') • '+fmtTimeFull(h.at)+'</div>'+(h.detail?'<p class="small" style="margin-top:4px">'+esc(h.detail)+'</p>':'')+'</div></div></div>';
   }).join('');
-  var rules='<section class="card stack"><h3>Firestore Rules (Firebase Console-এ বসাতে হবে)</h3><p class="small muted">Firebase Console → Firestore → Rules-এ নিচের কোডটা পেস্ট করুন। তাহলে Admin ছাড়া কেউ লিখতে পারবে না, সবাই পড়তে পারবে।</p><pre style="white-space:pre-wrap;font-size:.8rem;background:var(--surface2);padding:10px;border-radius:8px">rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAdmin(){ return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }\n    match /nasihats/{id} { allow read: if true; allow write: if isAdmin(); }\n    match /admins/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }\n    match /history/{id} { allow read: if isAdmin(); allow create: if isAdmin(); }\n    match /apps/{id} { allow read: if true; allow write: if isAdmin(); }\n    match /loans/{id} { allow read: if true; allow write: if isAdmin(); }\n    match /committee/{id} { allow read: if true; allow write: if isAdmin(); }\n    match /donations/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }\n\n    // ---- আলোকিত সমাজ (নতুন) ----\n    function alsAdmin(){ return isAdmin() && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get(\"role\", \"admin\") != \"moderator\"; }\n    match /alsApps/{id} {\n      allow get: if true;\n      allow list: if isAdmin();\n      allow create: if request.resource.data.id == id && request.resource.data.status == \"submitted\" && request.resource.data.reason == \"\" && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() < 150 && request.resource.data.mobile is string && request.resource.data.mobile.size() < 25 && request.resource.data.keys().size() < 30 && !(\"decidedBy\" in request.resource.data);\n      allow update: if isAdmin() && request.resource.data.status in [\"submitted\",\"under_review\",\"approved\",\"rejected\"] && request.resource.data.diff(resource.data).affectedKeys().hasOnly([\"status\",\"reason\",\"decidedBy\",\"decidedByEmail\",\"decidedRole\",\"decidedAt\"]);\n      allow delete: if alsAdmin();\n    }\n    match /meta/alsCounter {\n      allow get: if true;\n      allow create: if request.resource.data.n == 1;\n      allow update: if request.resource.data.n == resource.data.n + 1;\n    }\n  }\n}</pre><p class="small muted">ডেমো মোডে Rules লাগবে না, কারণ ডেটা এই ফোনেই থাকে।</p></section>';
+  var rules='<section class="card stack"><h3>Firestore Rules (Firebase Console-এ বসাতে হবে)</h3><p class="small muted">Firebase Console → Firestore → Rules-এ নিচের কোডটা পেস্ট করুন। এতে Super Admin, Admin ও Moderator-এর অনুমতি আলাদা করা আছে।</p><pre style="white-space:pre-wrap;font-size:.8rem;background:var(--surface2);padding:10px;border-radius:8px">'+"rules_version = '2';\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    // ---------- সাহায্যকারী ফাংশন ----------\n\n    function signedIn() {\n      return request.auth != null;\n    }\n\n    // Super Admin-এর নির্দিষ্ট ইমেইল\n    function isSuperEmail() {\n      return signedIn()\n        &amp;&amp; request.auth.token.email == 'rakibulislam727646@gmail.com';\n    }\n\n    // কমিটির সদস্য (Moderator / Admin / Super Admin)\n    function isStaff() {\n      return signedIn()\n        &amp;&amp; (\n          isSuperEmail()\n          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n        );\n    }\n\n    function roleOf(uid) {\n      return get(\n        /databases/$(database)/documents/admins/$(uid)\n      ).data.get('role', 'admin').lower();\n    }\n\n    // Super Admin\n    function isSuper() {\n      return isSuperEmail()\n        || (\n          signedIn()\n          &amp;&amp; exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n          &amp;&amp; roleOf(request.auth.uid) == 'super'\n        );\n    }\n\n    // Admin + Super Admin (Moderator বাদে)\n    function isFullAdmin() {\n      return isSuperEmail()\n        || (\n          isStaff()\n          &amp;&amp; roleOf(request.auth.uid) != 'moderator'\n        );\n    }\n\n\n    // ---------- সবাই পড়তে পারবে ----------\n\n    match /committee/{id} {\n      allow read: if true;\n      allow write: if isFullAdmin();\n    }\n\n    // হোম পেজের উপকারভোগী তালিকা (অ্যাপ নিজে লেখে, তাই Moderator-ও পারবে)\n    match /beneficiaries/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n    // নোটিফিকেশন: পাঠাতে পারবে সবাই কমিটি, মুছতে শুধু Admin / Super Admin\n    match /notifications/{id} {\n      allow read: if true;\n      allow create, update: if isStaff();\n      allow delete: if isFullAdmin();\n    }\n\n    // নসিহত: Moderator লিখতে ও মুছতে পারবে\n    match /nasihats/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n\n    // ---------- Payment Settings ----------\n    // দানের পেজে সবাই নম্বর দেখবে, বদলাতে পারবে শুধু Super Admin\n\n    match /settings/{doc} {\n      allow read: if true;\n      allow write: if isSuper();\n    }\n\n\n    // ---------- লোন আবেদন ----------\n\n    match /apps/{id} {\n\n      // সদস্য শুধু নিজের আবেদন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      // সদস্য শুধু নিজের নামে \"submitted\" আবেদন তৈরি করতে পারবে\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.uid == request.auth.uid\n        &amp;&amp; request.resource.data.status == 'submitted';\n\n      // Admin / Super Admin সব করতে পারবে।\n      // Moderator শুধু \"যাচাই শুরু\" (submitted &lt;-&gt; under_review) এবং মন্তব্য লিখতে পারবে,\n      // অনুমোদন / বাতিল পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['status', 'note'])\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- লোন ----------\n\n    match /loans/{id} {\n\n      // সদস্য শুধু নিজের লোন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      allow create: if isFullAdmin();\n\n      // Admin / Super Admin সব বদলাতে পারবে।\n      // Moderator শুধু কিস্তির তালিকা (ins) বদলাতে পারবে (কিস্তি এন্ট্রির জন্য),\n      // কিস্তির সংখ্যা বাড়ানো-কমানো, টাকা, মালিক ইত্যাদি বদলাতে পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['ins'])\n          &amp;&amp; request.resource.data.ins.size() == resource.data.ins.size()\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- আলোকিত সমাজ প্রতিযোগিতার আবেদন ----------\n\n    match /alsApps/{id} {\n\n      // আবেদনকারী আবেদন নম্বর + মোবাইল (ডকুমেন্ট আইডি) জানলে নিজের আবেদন দেখতে পারবে\n      allow get: if true;\n\n      // পুরো তালিকা দেখতে পারবে কমিটি (Moderator সহ)\n      allow list: if isStaff();\n\n      // যে কেউ নতুন আবেদন জমা দিতে পারবে (অবস্থা \"submitted\", সিদ্ধান্তের ঘর ফাঁকা)\n      allow create: if request.resource.data.id == id\n        &amp;&amp; request.resource.data.status == 'submitted'\n        &amp;&amp; request.resource.data.reason == ''\n        &amp;&amp; request.resource.data.name is string\n        &amp;&amp; request.resource.data.name.size() &gt; 0\n        &amp;&amp; request.resource.data.name.size() &lt; 150\n        &amp;&amp; request.resource.data.mobile is string\n        &amp;&amp; request.resource.data.mobile.size() &lt; 25\n        &amp;&amp; request.resource.data.keys().size() &lt; 30\n        &amp;&amp; !('decidedBy' in request.resource.data);\n\n      // Moderator / Admin / Super Admin অবস্থা বদলাতে পারবে, শুধু এই ঘরগুলো\n      allow update: if isStaff()\n        &amp;&amp; request.resource.data.status in ['submitted', 'under_review', 'approved', 'rejected']\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n          .hasOnly(['status', 'reason', 'decidedBy', 'decidedByEmail', 'decidedRole', 'decidedAt']);\n\n      // মুছতে পারবে সব কমিটি সদস্য (Moderator সহ)\n      allow delete: if isStaff();\n    }\n\n    // আলোকিত সমাজের আবেদন নম্বর গণনা\n    match /meta/alsCounter {\n      allow get: if true;\n      allow create: if request.resource.data.n == 1;\n      allow update: if request.resource.data.n == resource.data.n + 1;\n    }\n\n\n    // ---------- ফান্ড (অনুদান): শুধু Super Admin ----------\n\n    match /donations/{id} {\n      allow read, write: if isSuper();\n    }\n\n\n    // ---------- History ----------\n    // নতুন লাইন লিখতে পারবে সব কমিটি (নিজের কাজের হিসাবের জন্য),\n    // পড়া, বদলানো, মোছা শুধু Super Admin।\n\n    match /history/{id} {\n      allow create: if isStaff();\n      allow read, update, delete: if isSuper();\n    }\n\n\n    // ---------- Admin / Moderator ম্যানেজমেন্ট: শুধু Super Admin ----------\n\n    match /admins/{uid} {\n\n      // প্রত্যেকে শুধু নিজের document পড়তে পারবে (লগইনে role জানার জন্য)\n      allow get: if signedIn()\n        &amp;&amp; (\n          request.auth.uid == uid\n          || isSuper()\n        );\n\n      allow list: if isSuper();\n\n      allow create, update, delete: if isSuper();\n    }\n\n\n    // ---------- Push Notification Tokens ----------\n\n    match /fcmTokens/{token} {\n\n      allow read: if isStaff();\n\n      allow create, update: if signedIn()\n        &amp;&amp; request.resource.data.keys()\n          .hasOnly([\n            'token',\n            'createdAt',\n            'updatedAt',\n            'platform',\n            'ua'\n          ]);\n    }\n\n\n    // ---------- আবেদন নম্বর গণনা ----------\n\n    match /meta/counter {\n\n      allow read: if signedIn();\n\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.apps == 1;\n\n      allow update: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; request.resource.data.apps == resource.data.apps + 1\n        );\n    }\n\n\n    // ---------- বাকি সব বন্ধ ----------\n  }\n}"+'</pre><p class="small muted">ডেমো মোডে Rules লাগবে না, কারণ ডেটা এই ফোনেই থাকে।</p></section>';
   if(!list) list='<p class="muted">এখনো কোনো History নেই।</p>';
   return '<h3>History — কে কী করলো</h3><p class="small muted">প্রতিটি কাজ এখানে লেখা থাকবে — কে, কখন, কী করলো।</p><div class="stack tight">'+list+'</div>'+rules;
 }
@@ -1797,6 +1801,7 @@ function adminPay(){
     +'<button class="btn primary" type="submit" style="align-self:flex-start">সেভ করুন</button></form>';
 }
 function adminFund(T){
+  if(!isSuperRole()) return '<div class="demo">ফান্ড শুধু Super Admin দেখতে ও পরিচালনা করতে পারবেন।</div>';
   var s='<dl class="stats"><div class="stat"><dt>মোট অনুদান</dt><dd>'+money(T.don)+'</dd></div><div class="stat"><dt>বিতরণকৃত</dt><dd>'+money(T.disbursed)+'</dd></div>'+
     '<div class="stat"><dt>ফেরত এসেছে</dt><dd>'+money(T.repaid)+'</dd></div><div class="stat"><dt>বর্তমান জমা</dt><dd>'+money(T.balance)+'</dd></div></dl>';
   if(isModerator()){
@@ -2412,9 +2417,9 @@ document.addEventListener('click',function(e){
     case 'nasihatGoto':var _ng=document.getElementById(el.dataset.v);if(_ng)_ng.scrollIntoView({behavior:'smooth',block:'start'});break;
     case 'dotsMenu':var _dm=document.getElementById('dotsMenu');var _db=document.getElementById('dotsBtn');if(_dm){var _o=_dm.hidden;_dm.hidden=!_o;if(_db)_db.setAttribute('aria-expanded',_o?'true':'false');}break;
     case 'memOpen':openMemPopup(id);break;
-    case 'memBio':if(!canManageCommittee()){toast('কমিটি ম্যানেজ শুধু Admin / Super Admin করতে পারবেন।');break;}var _mb=S.committee.find(function(x){return x.id===id;});var _bi=document.getElementById('mem-bio-'+id);if(_mb&&_bi){_mb.bio=_bi.value.trim();save();toast('পরিচিতি সেভ হয়েছে।');}break;
-    case 'memGender':if(!canManageCommittee()){toast('কমিটি ম্যানেজ শুধু Admin / Super Admin করতে পারবেন।');break;}var _mg=S.committee.find(function(x){return x.id===id;});if(_mg){_mg.gender=memGender(_mg)==='f'?'m':'f';save();render();}break;
-    case 'memPhotoRemove':if(!canManageCommittee()){toast('ছবি বাতিল শুধু Admin / Super Admin করতে পারবেন।');break;}var _mr=S.committee.find(function(x){return x.id===id;});if(_mr){_mr.photo='';save();render();toast('ছবি বাদ দেওয়া হয়েছে।');}break;
+    case 'memBio':if(!canManageCommittee()){toast('কমিটি ম্যানেজ শুধু Admin / Super Admin করতে পারবেন।');break;}var _mb=S.committee.find(function(x){return x.id===id;});var _bi=document.getElementById('mem-bio-'+id);if(_mb&&_bi){_mb.bio=_bi.value.trim();addHistory('committee_edit',_mb.name,'পরিচিতি বদলালেন');save();toast('পরিচিতি সেভ হয়েছে।');}break;
+    case 'memGender':if(!canManageCommittee()){toast('কমিটি ম্যানেজ শুধু Admin / Super Admin করতে পারবেন।');break;}var _mg=S.committee.find(function(x){return x.id===id;});if(_mg){_mg.gender=memGender(_mg)==='f'?'m':'f';addHistory('committee_edit',_mg.name,'লিঙ্গ বদলালেন');save();render();}break;
+    case 'memPhotoRemove':if(!canManageCommittee()){toast('ছবি বাতিল শুধু Admin / Super Admin করতে পারবেন।');break;}var _mr=S.committee.find(function(x){return x.id===id;});if(_mr){_mr.photo='';addHistory('committee_edit',_mr.name,'ছবি বাদ দিলেন');save();render();toast('ছবি বাদ দেওয়া হয়েছে।');}break;
     case 'donateShow':donateOpen=true;render();setTimeout(function(){var _dm=document.getElementById('donate-methods');if(_dm)_dm.scrollIntoView({behavior:'smooth',block:'start'});},80);break;
     case 'donateHide':donateOpen=false;render();window.scrollTo(0,0);break;
     case 'openPay':(function(){var _v=el.dataset.v||'';try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_v);}catch(x){}toast('নম্বর কপি হয়েছে: '+_v+'। অ্যাপ খোলা হচ্ছে…');})();break;
@@ -2447,7 +2452,7 @@ document.addEventListener('click',function(e){
     case 'logout':fbSignOut();authed=false;curAdmin=null;pending=null;adminAuthMode='login';render();toast('অ্যাডমিন থেকে বের হয়ে গেছেন।');break;
     case 'loanopen':loanOpen=(loanOpen===id)?'':id;render();break;
     case 'loanf':loanF=el.dataset.v;loanOpen='';render();break;
-    case 'atab':var _nt=el.dataset.v;if(isModerator()&&(_nt==='mem'||_nt==='history'||_nt==='admins')){toast('Moderator-রা এই ট্যাব দেখতে পারবেন না।');break;}if(_nt==='pay'&&!isSuperAdmin()){toast('এই ট্যাব শুধু Super Admin দেখতে পারবেন।');break;}adminTab=_nt;render();break;
+    case 'atab':var _nt=el.dataset.v;if(isModerator()&&(_nt==='mem'||_nt==='history'||_nt==='admins')){toast('Moderator-রা এই ট্যাব দেখতে পারবেন না।');break;}if(_nt==='pay'&&!isSuperAdmin()){toast('এই ট্যাব শুধু Super Admin দেখতে পারবেন।');break;}if(!isSuperRole()&&(_nt==='fund'||_nt==='history'||_nt==='admins')){toast('এই ট্যাব শুধু Super Admin দেখতে পারবেন।');break;}adminTab=_nt;render();break;
     case 'review':var ra=findApp(id);ra.status='under_review';addHistory('app_review',ra?ra.no:id,'Abedon jachai shuru');var n1=document.getElementById('note-'+id);if(n1)ra.note=n1.value;save();toast('যাচাই শুরু হয়েছে');render();break;
     case 'reject':if(!canApprove()){toast('অনুমোদন / বাতিল শুধু Admin / Super Admin করতে পারবেন।');break;}var rj=findApp(id);var n2=document.getElementById('note-'+id);rj.note=n2?n2.value:'';rj.status='rejected';addHistory('app_reject',rj?rj.no:id,'আবেদন বাতিল');save();toast('আবেদন বাতিল হয়েছে');render();break;
     case 'saveProposal':{
@@ -2490,14 +2495,14 @@ document.addEventListener('click',function(e){
       addHistory('app_approve',ap?ap.no:id,_usedProposal?'আবেদন অনুমোদন - চূড়ান্ত: '+money(_finalAmt)+' / '+bn(_finalMonths)+' কিস্তি / প্রথম '+_finalFirst+' (আবেদনকারী চেয়েছিলেন: '+money(ap.amount)+' / '+bn(ap.months)+' কিস্তি)':'আবেদন অনুমোদন করলেন');
       save();toast('অনুমোদিত। ফাইনাল শর্তে কিস্তির সময়সূচি তৈরি হয়েছে।');render();break;
     case 'payin':
-      var ln=findLoan(id),nx=nextUnpaid(ln);if(nx){nx.paidOn=t;nx.method=document.getElementById('m-'+id).value;var _tx=document.getElementById('txn-'+id);if(_tx)nx.txn=_tx.value.trim();save();toast(money(nx.amt)+' আদায় এন্ট্রি হয়েছে');}render();break;
+      var ln=findLoan(id),nx=nextUnpaid(ln);if(nx){nx.paidOn=t;nx.method=document.getElementById('m-'+id).value;var _tx=document.getElementById('txn-'+id);if(_tx)nx.txn=_tx.value.trim();addHistory('pay_in',ln&&ln.name?ln.name:id,money(nx.amt)+' কিস্তি আদায় এন্ট্রি');save();toast(money(nx.amt)+' আদায় এন্ট্রি হয়েছে');}render();break;
     case 'del':
       if(isModerator()&&(el.dataset.k==='don'||el.dataset.k==='noti'||el.dataset.k==='mem')){toast('Moderator-রা মুছতে পারবেন না। শুধু Admin / Super Admin মুছতে পারবেন।');break;}
       var key=el.dataset.k+id;
       if(pending!==key){pending=key;render();return;}
-      if(el.dataset.k==='don')S.donations=S.donations.filter(function(d){return d.id!==id;});
-      else if(el.dataset.k==='noti'){delNoti(id);}
-      else S.committee=S.committee.filter(function(m){return m.id!==id;});
+      if(el.dataset.k==='don'){S.donations=S.donations.filter(function(d){return d.id!==id;});addHistory('fund_delete',id,'অনুদান মুছলেন');}
+      else if(el.dataset.k==='noti'){delNoti(id);addHistory('notification_delete',id,'নোটিফিকেশন মুছলেন');}
+      else{var _cmd=S.committee.find(function(m){return m.id===id;});S.committee=S.committee.filter(function(m){return m.id!==id;});addHistory('committee_delete',_cmd?_cmd.name:id,'কমিটি সদস্য মুছলেন');}
       pending=null;save();toast('মুছে ফেলা হয়েছে');render();break;
     case 'reset':
       if(FB.cfg){toast('লাইভ ডাটা রিসেট করা যায় না।');return;}
@@ -2540,7 +2545,7 @@ document.addEventListener('change',function(e){
       readMemPhoto(_file,function(url){
         if(!url)return;
         var mm=S.committee.find(function(x){return x.id===_id;});
-        if(mm){mm.photo=url;save();render();toast('ছবি বদলে গেছে।');}
+        if(mm){mm.photo=url;addHistory('committee_edit',mm.name,'ছবি বদলালেন');save();render();toast('ছবি বদলে গেছে।');}
       });
     })(el.dataset.id,el.files[0]);
     return;
@@ -2608,8 +2613,8 @@ document.addEventListener('submit',function(e){
   if(f==='nsend'){
     var nt=document.getElementById('n-title').value.trim(),nb=document.getElementById('n-body').value.trim();
     if(!nt){toast('শিরোনাম লিখুন।');return;}
-    if(!dbRef){if(!Array.isArray(S.notifs))S.notifs=[];S.notifs.unshift({id:'N'+Date.now(),title:nt,body:nb,at:Date.now()});save();notifs=localList();document.getElementById('n-title').value='';document.getElementById('n-body').value='';updNotif();render();toast('নোটিফিকেশন পাঠানো হয়েছে');return;}
-    dbRef.collection('notifications').add({title:nt,body:nb,createdAt:Date.now()}).then(function(){document.getElementById('n-title').value='';document.getElementById('n-body').value='';toast('নোটিফিকেশন পাঠানো হয়েছে');}).catch(function(){toast('পাঠানো যায়নি। অনুমতি নেই।');});
+    if(!dbRef){if(!Array.isArray(S.notifs))S.notifs=[];S.notifs.unshift({id:'N'+Date.now(),title:nt,body:nb,at:Date.now()});addHistory('notification_send',nt,'নোটিফিকেশন পাঠালেন');save();notifs=localList();document.getElementById('n-title').value='';document.getElementById('n-body').value='';updNotif();render();toast('নোটিফিকেশন পাঠানো হয়েছে');return;}
+    dbRef.collection('notifications').add({title:nt,body:nb,createdAt:Date.now()}).then(function(){document.getElementById('n-title').value='';document.getElementById('n-body').value='';addHistory('notification_send',nt,'নোটিফিকেশন পাঠালেন');save();toast('নোটিফিকেশন পাঠানো হয়েছে');}).catch(function(){toast('পাঠানো যায়নি। অনুমতি নেই।');});
     return;
   }
   if(f==='myloan-login'){
@@ -2634,9 +2639,9 @@ document.addEventListener('submit',function(e){
     render();
   }
   else if(f==='don'){
-    if(!canEditFund()){toast('Moderator-রা Fund যোগ করতে পারবেন না।');return;}
+    if(!canEditFund()){toast('ফান্ড শুধু Super Admin পরিচালনা করতে পারবেন।');return;}
     var amt=Number(toEn(document.getElementById('d-amt').value));
-    if(amt>0){S.donations.unshift({id:'D'+Date.now(),amt:amt,on:todayStr(),note:document.getElementById('d-note').value.trim()});save();toast('অনুদান যোগ হয়েছে');render();}
+    if(amt>0){S.donations.unshift({id:'D'+Date.now(),amt:amt,on:todayStr(),note:document.getElementById('d-note').value.trim()});addHistory('fund_add',String(amt),'অনুদান যোগ করলেন');save();toast('অনুদান যোগ হয়েছে');render();}
   }
   else if(f==='pay'){
     if(!isSuperAdmin()){toast('পেমেন্ট নম্বর শুধু Super Admin বদলাতে পারবেন।');return;}
@@ -2651,7 +2656,7 @@ document.addEventListener('submit',function(e){
     if(!canManageCommittee()){toast('কমিটি যোগ শুধু Admin / Super Admin করতে পারবেন।');return;}
     var nm=document.getElementById('m-name').value.trim(),rl=document.getElementById('m-role').value.trim();
     if(!nm||!rl){toast('নাম ও পদবি দুটোই লিখুন।',4000);return;}
-    if(nm&&rl){window._memDraft={};S.committee.push({id:'M'+Date.now(),name:nm,role:rl,phone:toEn(document.getElementById('m-phone').value),gender:(document.querySelector('input[name=m-gender]:checked')||{value:'m'}).value,bio:((document.getElementById('m-bio')||{}).value||'').trim(),photo:window._newMemPhoto||''});window._newMemPhoto='';save();toast('সদস্য যোগ হয়েছে');render();}
+    if(nm&&rl){window._memDraft={};S.committee.push({id:'M'+Date.now(),name:nm,role:rl,phone:toEn(document.getElementById('m-phone').value),gender:(document.querySelector('input[name=m-gender]:checked')||{value:'m'}).value,bio:((document.getElementById('m-bio')||{}).value||'').trim(),photo:window._newMemPhoto||''});window._newMemPhoto='';addHistory('committee_add',nm,'কমিটি সদস্য যোগ করলেন ('+rl+')');save();toast('সদস্য যোগ হয়েছে');render();}
   }
 });
 document.addEventListener('scroll',function(e){var c=e.target;if(c&&c.id==='slides')updSlideCount(c);},true);
@@ -2721,11 +2726,11 @@ function fbWatchMine(){
 function fbWatchAdmin(){
   fbWatch(FB.unsubs,'apps',FB.db.collection('apps'),function(a){S.apps=a.sort(function(x,y){return numId(y)-numId(x);});});
   fbWatch(FB.unsubs,'loans',FB.db.collection('loans'),function(a){S.loans=a.sort(function(x,y){return numId(x)-numId(y);});});
-  fbWatch(FB.unsubs,'donations',FB.db.collection('donations'),function(a){S.donations=a.sort(function(x,y){return (x.on<y.on)?1:(x.on>y.on?-1:numId(y)-numId(x));});});
+  if(isSuperRole())fbWatch(FB.unsubs,'donations',FB.db.collection('donations'),function(a){S.donations=a.sort(function(x,y){return (x.on<y.on)?1:(x.on>y.on?-1:numId(y)-numId(x));});});
   fbWatch(FB.unsubs,'nasihats',FB.db.collection('nasihats'),function(a){if(a.length)S.nasihats=a;});
-  fbWatch(FB.unsubs,'admins',FB.db.collection('admins'),function(a){if(a.length)S.admins=a;});
+  if(isSuperRole())fbWatch(FB.unsubs,'admins',FB.db.collection('admins'),function(a){if(a.length)S.admins=a;});
   fbWatch(FB.unsubs,'alsApps',FB.db.collection('alsApps'),function(a){ALS_APPS=a.sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0);});});
-  if(!isModerator())fbWatch(FB.unsubs,'history',FB.db.collection('history').orderBy('at','desc').limit(100),function(a){if(a.length)S.history=a;});
+  if(isSuperRole())fbWatch(FB.unsubs,'history',FB.db.collection('history').orderBy('at','desc').limit(100),function(a){if(a.length)S.history=a;});
 }
 /* ডাটা বদলালে শুধু বদলানো অংশ ক্লাউডে লেখা হয় */
 function fbSave(){
@@ -2744,10 +2749,10 @@ function fbSave(){
     push('committee',S.committee,true);
     push('apps',S.apps,false);
     push('loans',S.loans,false);
-    push('donations',S.donations,true);
+    if(isSuperRole())push('donations',S.donations,true);
     push('nasihats',S.nasihats,true);
-    push('admins',S.admins,true);
-    if(!isModerator())push('history',S.history.slice(0,100),true);
+    if(isSuperRole())push('admins',S.admins,true);
+    if(isSuperRole())push('history',S.history.slice(0,100),true);
     if(FB.loaded.alsApps)push('alsApps',ALS_APPS,true);
     if(FB.loaded.loans){
       var ben=S.loans.map(function(l){return {id:l.id,name:l.consent?l.name:'',amount:l.amount,disbursed:l.disbursed,consent:!!l.consent};});
