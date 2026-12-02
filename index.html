@@ -19,7 +19,9 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none}
-html,body{width:100%;overflow-x:hidden}
+html{width:100%;overflow-x:hidden}
+body{width:100%;overflow-x:hidden}
+@supports (overflow:clip){body{overflow-x:clip}}
 img,svg,video{max-width:100%;height:auto}
 @media (max-width:560px){
   .wrap{padding-left:12px!important;padding-right:12px!important}
@@ -840,6 +842,15 @@ nav.tabs .tab[aria-current="page"] svg .ic{fill:var(--c);stroke:var(--c)}
 .ic-red{--c:#ef4444}
 .ic-l1{--c:#06b6d4}
 .ic-n1{--c:#16a34a}.ic-n2{--c:#eab308}
+
+/* ===== Sticky Header: নিচে স্ক্রল করলে লুকায়, উপরে স্ক্রল করলে আবার আসে ===== */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:32;transition:transform .25s ease}
+html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 2px))}
+@media (min-width:720px){
+  nav.tabs{top:calc(env(safe-area-inset-top,0px) + var(--hh,0px));z-index:31;transition:top .25s ease}
+  html.hdr-hide nav.tabs{top:env(safe-area-inset-top,0px)}
+}
+@media print{header.top{position:static;transform:none!important}}
 </style><style></style>
 </head><body>
 <title>আল হাসানা ফাউন্ডেশন</title>
@@ -3006,7 +3017,7 @@ function fbGatePage(){
   }else{
     var reg=gs.mode==='reg';
     body='<form data-form="gfb" class="gm-body" novalidate><h3 class="gp-h">'+(reg?'নতুন অ্যাকাউন্ট খুলুন':(isApply?'ঋণের আবেদন করতে প্রবেশ করুন':'আপনার ঋণের হিসাব দেখতে প্রবেশ করুন'))+'</h3>'+
-    '<p class="muted small">'+(reg?'আপনার নাম, মোবাইল নম্বর ও একটি পাসওয়ার্ড দিন।':'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে প্রবেশ করুন। শুধু আপনিই আপনার তথ্য দেখতে পাবেন।')+'</p>'+
+    (reg?'<p class="muted small">আপনার নাম, মোবাইল নম্বর ও একটি পাসওয়ার্ড দিন।</p>':'')+
     (reg?gfield('g-name','আপনার নাম','name','<input id="g-name" data-g="name" autocomplete="name" placeholder="নাম লিখুন" value="'+esc(gs.name)+'">','name'):'')+
     gfield('g-phone','মোবাইল নম্বর','phone','<div class="phonebox"><span class="cc"><i class="flag"></i>+88</span><input id="g-phone" data-g="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01X XXXX XXXX" value="'+esc(gs.phone)+'"></div>','phone')+
     gfield('g-pass','পাসওয়ার্ড','pass','<input id="g-pass" data-g="pass" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="কমপক্ষে ৬ অক্ষর" value="'+esc(gs.pass)+'">','pass')+
@@ -3014,7 +3025,7 @@ function fbGatePage(){
     (gs.err.form?'<p class="err">'+esc(gs.err.form)+'</p>':'')+
     '<button class="btn primary block" type="submit"'+(gs.busy?' disabled':'')+'>'+(gs.busy?'অপেক্ষা করুন…':(reg?'অ্যাকাউন্ট খুলুন':'প্রবেশ করুন'))+'</button>'+
     '<div class="gm-links"><button class="gm-link" type="button" data-a="gfbmode">'+(reg?'আগেই অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট')+'</button><button class="gm-link" type="button" data-a="gfbhome">✕ বন্ধ করুন</button></div>'+
-    (reg?'':'<p class="small muted">পাসওয়ার্ড ভুলে গেলে কমিটির কাউকে জানান, তাঁরা নতুন পাসওয়ার্ড ঠিক করে দেবেন।</p>')+
+    (reg?'':'<p class="small muted">⚠️ পাসওয়ার্ড মনে রাখুন, কাউকে দেবেন না। হারিয়ে গেলে আপনার তথ্য দেখতে পারবেন না।</p>')+
     '</form>';
   }
   return '<div class="gate-page">'+head+preview+'</div><div class="gm-back" role="dialog" aria-modal="true"><div class="gm">'+mh+body+'</div></div>';
@@ -3349,6 +3360,24 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js?v3?v2').catch(function(e){ console.log('SW fail', e); });
   });
 }
+</script>
+<script>
+/* Sticky Header: নিচে স্ক্রল করলে লুকায়, উপরে স্ক্রল করলে দেখায় */
+(function(){
+  var hdr=document.querySelector('header.top');if(!hdr)return;
+  var root=document.documentElement,last=window.pageYOffset||0,ticking=false,hidden=false;
+  function setH(){root.style.setProperty('--hh',hdr.offsetHeight+'px');}
+  function setHidden(v){if(hidden===v)return;hidden=v;root.classList.toggle('hdr-hide',v);}
+  function onScroll(){
+    var y=window.pageYOffset||0,d=y-last,m=document.getElementById('dotsMenu');
+    if(y<=hdr.offsetHeight||(m&&!m.hidden)){setHidden(false);}
+    else if(d>6){setHidden(true);}
+    else if(d<-6){setHidden(false);}
+    last=y;ticking=false;
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
+  window.addEventListener('resize',setH);window.addEventListener('load',setH);setH();
+})();
 </script>
 </body><!-- End of File -->
 </html>
