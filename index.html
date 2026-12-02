@@ -65,6 +65,14 @@ img,svg,video{max-width:100%;height:auto}
 .dots-menu button span.ic.ic-committee{background:#2563EB}
 .dots-menu button span.ic.ic-admin{background:#7C3AED}
 .dots-menu button span.ic.ic-donation{background:#DB2777}
+.dots-menu button span.ic.ic-nothipotro{background:#0B6B3A}
+.nothi-card{display:flex;gap:12px;align-items:flex-start}
+.nothi-ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.nothi-ic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nothi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nothi-share{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+.nothi-meta{font-size:.85rem;color:var(--muted)}
+.nothi-count{font-size:.85rem;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;display:inline-block}
 @media (max-width:560px){
   .dots-menu{left:12px;right:12px;min-width:0}
 }
@@ -892,6 +900,7 @@ header.top .wrap{gap:6px}
 <button data-a="dotsGo" data-v="goal" role="menuitem"><span class="ic ic-goal" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>প্রধান উদ্দেশ্য</button>
 <button data-a="dotsGo" data-v="committee" role="menuitem"><span class="ic ic-committee" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>কার্যকর কমিটি</button>
 <button data-a="dotsGo" data-v="admin" role="menuitem"><span class="ic ic-admin" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>কমিটি লগইন</button>
+<button data-a="dotsGo" data-v="nothipotro" role="menuitem"><span class="ic ic-nothipotro" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/></svg></span>নথিপত্র</button>
 
 </div>
 </header>
@@ -943,6 +952,7 @@ var NASIHAT_CATS=['কুরআন','হাদিস','নামাজ','সদ�
 var curAdmin=null;
 var nasihatFilter='সব';
 var nasihatEditId='';
+var nothiEditId='';
 var adminAuthMode='login';
 var adminAuthMsg='';
 var adminAuthEmail='';
@@ -973,6 +983,16 @@ function schedule(amount,n,first){var base=Math.floor(amount/n),out=[];for(var i
 function toWa(p){p=toEn(p);return p.indexOf('0')===0?'88'+p:p;}
 function initial(name){return Array.from(String(name))[0]||'?';}
 
+function seedNothipotro(){
+  var t=todayStr();
+  return [
+    {id:'NT1',title:'সদস্য আবেদন ফরম',desc:'ফাউন্ডেশনের সদস্য হতে এই ফরমটি পূরণ করে জমা দিন।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t},
+    {id:'NT2',title:'অনুদান রসিদ',desc:'অনুদান / টাকা জমার রসিদ। প্রিন্ট করে সংরক্ষণ করুন।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t},
+    {id:'NT3',title:'সাহায্যের জন্য আবেদন ফরম',desc:'সাহায্য পেতে এই ফরমটি পূরণ করে আবেদন করুন।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t},
+    {id:'NT4',title:'প্রত্যয়ন পত্র',desc:'প্রত্যয়ন / সুপারিশ পত্রের নমুনা ফরম।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t},
+    {id:'NT5',title:'ফাউন্ডেশনের নিয়মাবলী',desc:'ফাউন্ডেশনের নিয়মাবলী ও নোটিশ।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t}
+  ];
+}
 function seedNasihats(){
   var t=todayStr();
   return [
@@ -1017,11 +1037,12 @@ function seed(){
     admins:seedAdmins(),
     history:[]};
 }
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1){['apps','loans','committee','donations','notifs','nasihats','admins','history'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});if(!o.nasihats.length)o.nasihats=seedNasihats();if(!o.admins.length)o.admins=seedAdmins();o.apps.forEach(function(a){if(!STATUS[a.status])a.status='submitted';});o.loans.forEach(function(l){if(!Array.isArray(l.ins))l.ins=[];});if(!o.nextApp)o.nextApp=o.apps.length+1;return o;}}}catch(e){}return seed();}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1){['apps','loans','committee','donations','notifs','nasihats','admins','history','nothipotro'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});if(!o.nasihats.length)o.nasihats=seedNasihats();if(!o.admins.length)o.admins=seedAdmins();o.apps.forEach(function(a){if(!STATUS[a.status])a.status='submitted';});o.loans.forEach(function(l){if(!Array.isArray(l.ins))l.ins=[];});if(!o.nextApp)o.nextApp=o.apps.length+1;return o;}}}catch(e){}return seed();}
 function save(){if(FB.cfg){fbSave();return;}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 var S=FB.cfg?{v:1,apps:[],loans:[],committee:[],donations:[],notifs:[],nasihats:seedNasihats(),admins:seedAdmins(),history:[],nextApp:1,pubBen:[]}:load();
 if(!Array.isArray(S.nasihats)||!S.nasihats.length)S.nasihats=seedNasihats();
+if(!Array.isArray(S.nothipotro)||!S.nothipotro.length)S.nothipotro=seedNothipotro();
 if(!Array.isArray(S.admins)||!S.admins.length)S.admins=seedAdmins();
 if(!Array.isArray(S.history))S.history=[];
 var COMMITTEE_PHOTOS_OLD={M1:'https://randomuser.me/api/portraits/men/32.jpg',M2:'https://randomuser.me/api/portraits/women/44.jpg',M3:'https://randomuser.me/api/portraits/men/75.jpg',M4:'https://randomuser.me/api/portraits/men/11.jpg',M5:'https://randomuser.me/api/portraits/women/68.jpg'};
@@ -1107,7 +1128,8 @@ var ICONS={
   myloan:'<path class="ic ic-l1" d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   nasihat:'<path class="ic ic-n1" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path class="ic ic-n2" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   donation:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path class="ic ic-red" d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/>',
-  admin:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+  admin:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  nothipotro:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>'
 };
 /* Bottom Navigation Tabs */
 var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
@@ -1656,6 +1678,7 @@ function viewAdmin(){
   if(isAdminRole()) tabs.push(['mem','কমিটি']);
   if(isSuperAdmin()) tabs.push(['pay','পেমেন্ট নম্বর']);
   tabs.push(['nasihat','নসিহত']);
+  tabs.push(['nothipotro','নথিপত্র']);
   if(isSuperRole()) tabs.push(['history','History']);
   if(isSuperRole()) tabs.push(['admins','Admin & Moderator']);
   var head='<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">অ্যাডমিন প্যানেল</h2><div class="small muted">লগইন: '+esc(curAdmin.name)+' • '+esc(curAdmin.email)+' • '+roleLabel(curRole())+'</div></div><button class="btn sm danger" data-a="logout">লগআউট</button></div>'+
@@ -1669,6 +1692,7 @@ function viewAdmin(){
   else if(adminTab==='fund')body=adminFund(T);
   else if(adminTab==='notif')body=adminNotif();
   else if(adminTab==='nasihat')body=adminNasihat();
+  else if(adminTab==='nothipotro')body=adminNothipotro();
   else if(adminTab==='pay')body=adminPay();
   else if(adminTab==='admins')body=adminAdmins();
   else if(adminTab==='history')body=adminHistory();
@@ -2132,6 +2156,102 @@ function payCard(key,label,sub,badgeCls,note){
 }
 
 /* View: Donation */
+
+/* ===== নথিপত্র - Nothipotro ===== */
+function nothiById(id){return (S.nothipotro||[]).filter(function(x){return x.id===id;})[0]||null;}
+function nothiIcon(){return '<div class="nothi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/></svg></div>';}
+function viewNothipotro(){
+  var list=(S.nothipotro||[]).filter(function(x){return x.active!==false;});
+  var head='<h2>নথিপত্র</h2>'
+    +'<section class="card stack"><p class="eyebrow">ফাউন্ডেশনের দরকারি কাগজ</p><p>প্রয়োজনীয় ফরম ও কাগজ এখান থেকে দেখুন, প্রিন্ট করুন বা শেয়ার করুন। শেয়ার করলে পুরা পিডিএফ ফাইলটাই যাবে, শুধু লিংক নয়।</p><p class="small muted">পিডিএফ ফাইলটি ফায়ারবেসে থাকে, অ্যাপে শুধু লিস্ট থাকে — তাই অ্যাপ ভারী হয় না।</p></section>';
+  if(!list.length) return head+'<section class="card"><p class="muted">এখনো কোনো নথি যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে যোগ করুন।</p></section>';
+  var cards=list.map(function(d){
+    var hasPdf=!!(d.pdfUrl||'').trim();
+    var btns='<div class="nothi-actions">'
+      +'<button class="btn primary sm" data-a="nothiView" data-id="'+d.id+'">দেখুন</button>'
+      +'<button class="btn sm" data-a="nothiPrint" data-id="'+d.id+'">প্রিন্ট</button>'
+      +'<button class="btn sm nothi-share" data-a="nothiShare" data-id="'+d.id+'">শেয়ার</button>'
+      +'</div>';
+    if(!hasPdf) btns='<div class="nothi-actions"><span class="small muted">এই কাগজের পিডিএফ এখনো যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে যোগ করুন।</span></div>';
+    return '<section class="card"><div class="nothi-card">'+nothiIcon()+'<div class="grow"><b>'+esc(d.title)+'</b><p class="small muted" style="margin-top:4px">'+esc(d.desc||'')+'</p>'+btns+'</div></div></section>';
+  }).join('');
+  return head+cards;
+}
+function nothiBump(id,field){
+  var d=nothiById(id);if(!d)return;
+  d[field]=(Number(d[field])||0)+1;
+  if(FB.cfg&&FB.db){
+    if(FB.isAdmin){save();}
+    else{
+      try{
+        var inc=1;
+        if(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue) inc=firebase.firestore.FieldValue.increment(1);
+        var upd={};upd[field]=inc;
+        FB.db.collection('nothipotro').doc(d.id).set(upd,{merge:true}).catch(function(){});
+      }catch(e){}
+    }
+  }else{save();}
+}
+function nothiOpen(id){
+  var d=nothiById(id);if(!d)return;
+  if(!(d.pdfUrl||'').trim()){toast('এই কাগজের পিডিএফ এখনো যোগ করা হয়নি।');return;}
+  nothiBump(id,'views');
+  window.open(d.pdfUrl,'_blank','noopener');
+}
+function nothiPrint(id){
+  var d=nothiById(id);if(!d)return;
+  if(!(d.pdfUrl||'').trim()){toast('এই কাগজের পিডিএফ এখনো যোগ করা হয়নি।');return;}
+  nothiBump(id,'prints');
+  var old=document.getElementById('nothi-print-frame');
+  if(old) old.remove();
+  var fr=document.createElement('iframe');
+  fr.id='nothi-print-frame';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  fr.src=d.pdfUrl;
+  document.body.appendChild(fr);
+  fr.onload=function(){try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){window.open(d.pdfUrl,'_blank','noopener');}};
+  setTimeout(function(){try{fr.contentWindow.print();}catch(e){}},1200);
+  toast('প্রিন্ট উইন্ডো খুলছে…');
+}
+function nothiShare(id){
+  var d=nothiById(id);if(!d)return;
+  if(!(d.pdfUrl||'').trim()){toast('এই কাগজের পিডিএফ এখনো যোগ করা হয়নি।');return;}
+  nothiBump(id,'shares');
+  var shareText='আল হাসানা ফাউন্ডেশন - '+d.title;
+  if(navigator.share){
+    fetch(d.pdfUrl).then(function(r){return r.blob();}).then(function(blob){
+      var file=null;
+      try{file=new File([blob],(d.title||'nothi')+'.pdf',{type:'application/pdf'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        return navigator.share({title:shareText,text:shareText,files:[file]});
+      }
+      return navigator.share({title:shareText,text:shareText,url:d.pdfUrl});
+    }).catch(function(){
+      if(navigator.share) navigator.share({title:shareText,text:shareText,url:d.pdfUrl}).catch(function(){window.open('https://wa.me/?text='+encodeURIComponent(shareText+' '+d.pdfUrl),'_blank');});
+      else window.open('https://wa.me/?text='+encodeURIComponent(shareText+' '+d.pdfUrl),'_blank');
+    });
+  }else{
+    window.open('https://wa.me/?text='+encodeURIComponent(shareText+' '+d.pdfUrl),'_blank');
+  }
+}
+function adminNothipotro(){
+  var editing=nothiEditId?nothiById(nothiEditId):null;
+  var form='<form data-form="nothipotro" class="card stack"><h3>'+(editing?'নথি এডিট করুন':'নতুন নথি যোগ করুন')+'</h3>'
+    +'<div class="field"><label for="nt-title">নাম</label><input id="nt-title" autocomplete="off" value="'+esc(editing?editing.title:'')+'" placeholder="যেমন: সদস্য আবেদন ফরম"></div>'
+    +'<div class="field"><label for="nt-desc">ছোট বর্ণনা (১ লাইন)</label><input id="nt-desc" autocomplete="off" value="'+esc(editing?editing.desc:'')+'" placeholder="এই কাগজটা কিসের"></div>'
+    +'<div class="field"><label for="nt-url">পিডিএফ লিংক (Firebase Storage / Drive / সরাসরি PDF লিংক)</label><input id="nt-url" autocomplete="off" value="'+esc(editing?editing.pdfUrl:'')+'" placeholder="https://...pdf"></div>'
+    +'<div class="field"><label for="nt-file">অথবা ফোন থেকে পিডিএফ ফাইল বাছুন</label><input id="nt-file" type="file" accept="application/pdf"></div>'
+    +'<div class="field"><label><input id="nt-active" type="checkbox" '+(editing&&editing.active===false?'':'checked')+'> ইউজারদের দেখাবে</label></div>'
+    +'<div class="actions"><button class="btn primary" type="submit">'+(editing?'আপডেট করুন':'যোগ করুন')+'</button>'+(editing?'<button class="btn" type="button" data-a="nothiCancel">বাতিল</button>':'')+'</div>'
+    +'<p class="small muted">টিপস: পিডিএফটি Firebase Storage-এ আপলোড করে লিংক দিন। তাহলে অ্যাপ হালকা থাকবে। ফাইল বেছে দিলে ডেমোতে সরাসরি সেভ হবে।</p></form>';
+  var list='<div class="stack tight">'+(S.nothipotro||[]).map(function(n){
+    var cnt='<span class="nothi-count">দেখা: '+bn(n.views||0)+' • শেয়ার: '+bn(n.shares||0)+' • প্রিন্ট: '+bn(n.prints||0)+'</span>';
+    var st=n.active===false?'<span class="small muted"> • বন্ধ আছে</span>':'';
+    return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><b>'+esc(n.title)+'</b><div class="small muted">'+esc(n.desc||'')+st+'</div><div style="margin-top:6px">'+cnt+'</div><div class="small muted" style="margin-top:4px">'+(n.pdfUrl?'পিডিএফ যোগ করা আছে':'পিডিএফ যোগ করা হয়নি')+'</div></div><div class="actions" style="flex:none"><button class="btn sm" data-a="nothiEdit" data-id="'+n.id+'">এডিট</button><button class="btn sm" data-a="nothiToggle" data-id="'+n.id+'">'+(n.active===false?'চালু করুন':'বন্ধ রাখুন')+'</button><button class="btn sm '+(pending==='nothi'+n.id?'danger':'')+'" data-a="nothiDel" data-id="'+n.id+'">'+(pending==='nothi'+n.id?'নিশ্চিত করুন':'মুছুন')+'</button></div></div></div>';
+  }).join('')+'</div>';
+  if(!(S.nothipotro||[]).length) list='<p class="muted">এখনো কোনো নথি নেই।</p>';
+  return form+'<h3>সব নথি ('+bn((S.nothipotro||[]).length)+') <span class="small muted">— হিসাব শুধু অ্যাডমিন দেখতে পাবেন</span></h3>'+list;
+}
+
 function viewDonation(){
   var hero='<h2>ডোনেশন</h2>'
     +'<section class="card stack donate-hero"><p class="eyebrow">ভালো কাজের অংশ হোন</p><h3>'
@@ -2212,7 +2332,7 @@ function viewMyLoan(){
 
 var /* ================= MENU: সব ভিউ / রাউট ম্যাপিং - START ================= */
 /* View Routing: Maps route -> view function */
-VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,nasihat:viewNasihat,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls};
+VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,nasihat:viewNasihat,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls,nothipotro:viewNothipotro};
 function slipBn(n){return String(n==null?'':n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
 function slipMoney(n){var _n=Number(n);if(!isFinite(_n))return '৳০';return '৳'+slipBn(Math.round(_n).toLocaleString('en-IN'));}
 var BN_W=['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
@@ -2522,7 +2642,7 @@ document.addEventListener('click',function(e){
     case 'donateHide':donateOpen=false;render();window.scrollTo(0,0);break;
     case 'openPay':(function(){var _v=el.dataset.v||'';try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_v);}catch(x){}toast('নম্বর কপি হয়েছে: '+_v+'। অ্যাপ খোলা হচ্ছে…');})();break;
     case 'copyDonate':(function(){var _v=el.dataset.v||'';function _done(){toast('নম্বর কপি হয়েছে: '+_v);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(_v).then(_done).catch(function(){var _ta=document.createElement('textarea');_ta.value=_v;document.body.appendChild(_ta);_ta.select();try{document.execCommand('copy');_done();}catch(e){toast(_v);}document.body.removeChild(_ta);});}else{var _ta2=document.createElement('textarea');_ta2.value=_v;document.body.appendChild(_ta2);_ta2.select();try{document.execCommand('copy');_done();}catch(e){toast(_v);}document.body.removeChild(_ta2);}})();break;
-    case 'dotsGo':if(el.dataset.v==='admin'){var _dm0=document.getElementById('dotsMenu');if(_dm0)_dm0.hidden=true;location.hash='#admin';break;}if(el.dataset.v==='donation'){var _dmD=document.getElementById('dotsMenu');if(_dmD)_dmD.hidden=true;var _dbD=document.getElementById('dotsBtn');if(_dbD)_dbD.setAttribute('aria-expanded','false');location.hash='#donation';break;}var _tgt='sec-'+el.dataset.v;var _dm2=document.getElementById('dotsMenu');if(_dm2)_dm2.hidden=true;var _db2=document.getElementById('dotsBtn');if(_db2)_db2.setAttribute('aria-expanded','false');if(route!=='home'){window._dotsTarget=_tgt;location.hash='#home';}else{var _el=document.getElementById(_tgt);if(_el)_el.scrollIntoView({behavior:'smooth',block:'start'});}break;
+    case 'dotsGo':if(el.dataset.v==='admin'){var _dm0=document.getElementById('dotsMenu');if(_dm0)_dm0.hidden=true;location.hash='#admin';break;}if(el.dataset.v==='donation'){var _dmD=document.getElementById('dotsMenu');if(_dmD)_dmD.hidden=true;var _dbD=document.getElementById('dotsBtn');if(_dbD)_dbD.setAttribute('aria-expanded','false');location.hash='#donation';break;}if(el.dataset.v==='nothipotro'){var _dmN=document.getElementById('dotsMenu');if(_dmN)_dmN.hidden=true;var _dbN=document.getElementById('dotsBtn');if(_dbN)_dbN.setAttribute('aria-expanded','false');location.hash='#nothipotro';break;}var _tgt='sec-'+el.dataset.v;var _dm2=document.getElementById('dotsMenu');if(_dm2)_dm2.hidden=true;var _db2=document.getElementById('dotsBtn');if(_db2)_db2.setAttribute('aria-expanded','false');if(route!=='home'){window._dotsTarget=_tgt;location.hash='#home';}else{var _el=document.getElementById(_tgt);if(_el)_el.scrollIntoView({behavior:'smooth',block:'start'});}break;
     case 'fabToggle':var _fm=document.getElementById('fabMenu');var _fb=document.getElementById('fabBtn');if(_fm&&_fb){var _open=_fm.hidden;_fm.hidden=!_open;_fb.setAttribute('aria-expanded',_open?'true':'false');_fb.innerHTML=_open?'✕':'<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';}break;
     case 'theme':var _cur=document.documentElement.getAttribute('data-theme');var _nxt=_cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',_nxt);try{localStorage.setItem('ahf-theme',_nxt);}catch(e){}el.setAttribute('aria-checked',_nxt==='dark'?'true':'false');break;
     case 'receipt':showReceipt(id,el.dataset.idx);break;
@@ -2530,6 +2650,13 @@ document.addEventListener('click',function(e){
     case 'nasihatEdit':nasihatEditId=id;adminTab='nasihat';render();window.scrollTo(0,0);break;
     case 'nasihatCancel':nasihatEditId='';render();break;
     case 'nasihatDel':if(!canDeleteNasihat()){toast('নসিহত মোছা শুধু Admin / Super Admin করতে পারবেন।');break;}if(pending==='nasihat'+id){var _nd=nasihatById(id);S.nasihats=S.nasihats.filter(function(x){return x.id!==id;});addHistory('nasihat_delete',_nd?_nd.title:id,'নসিহত মুছলেন');save();pending=null;toast('নসিহত মুছে ফেলা হয়েছে');}else{pending='nasihat'+id;}render();break;
+    case 'nothiView':nothiOpen(id);break;
+    case 'nothiPrint':nothiPrint(id);break;
+    case 'nothiShare':nothiShare(id);break;
+    case 'nothiEdit':nothiEditId=id;adminTab='nothipotro';render();window.scrollTo(0,0);break;
+    case 'nothiCancel':nothiEditId='';render();break;
+    case 'nothiToggle':var _nt=nothiById(id);if(_nt){_nt.active=_nt.active===false?true:false;addHistory('nothi_toggle',_nt.title,_nt.active?'নথি চালু করলেন':'নথি বন্ধ রাখলেন');save();render();toast(_nt.active?'নথি চালু হয়েছে।':'নথি বন্ধ রাখা হয়েছে।');}break;
+    case 'nothiDel':if(!isAdminRole()){toast('নথি মোছা শুধু Admin / Super Admin করতে পারবেন।');break;}if(pending==='nothi'+id){var _nd=nothiById(id);S.nothipotro=S.nothipotro.filter(function(x){return x.id!==id;});addHistory('nothi_delete',_nd?_nd.title:id,'নথি মুছলেন');save();pending=null;toast('নথি মুছে ফেলা হয়েছে');}else{pending='nothi'+id;}render();break;
     case 'adminGoSetPw':adminAuthMode='setpw';adminAuthMsg='';render();break;
     case 'adminBackLogin':adminAuthMode='login';adminAuthMsg='';render();break;
     case 'adminSendLink':doAdminSendLink();break;
@@ -2673,6 +2800,39 @@ document.addEventListener('submit',function(e){
     }
     save();render();toast('নসিহত সেভ হয়েছে। সবার ফোনে চলে যাবে।');return;
   }
+  if(f==='nothipotro'){
+    var _tt=document.getElementById('nt-title').value.trim(),_dd=document.getElementById('nt-desc').value.trim(),_uu=document.getElementById('nt-url').value.trim(),_ac=document.getElementById('nt-active').checked;
+    if(!_tt){toast('নথির নাম লিখুন।');return;}
+    var _fileEl=document.getElementById('nt-file');
+    var _file=_fileEl&&_fileEl.files&&_fileEl.files[0]?_fileEl.files[0]:null;
+    function nothiSaveFinal(pdfUrl){
+      if(nothiEditId){
+        var _e=nothiById(nothiEditId);
+        if(_e){_e.title=_tt;_e.desc=_dd;_e.pdfUrl=pdfUrl;_e.active=_ac;_e.updatedAt=todayStr();addHistory('nothi_edit',_tt,'নথি এডিট করলেন');}
+        nothiEditId='';
+      }else{
+        var _nn={id:'NT'+Date.now(),title:_tt,desc:_dd,pdfUrl:pdfUrl,active:_ac,views:0,shares:0,prints:0,createdAt:todayStr()};
+        if(!Array.isArray(S.nothipotro))S.nothipotro=[];S.nothipotro.unshift(_nn);addHistory('nothi_add',_tt,'নতুন নথি যোগ করলেন');
+      }
+      save();render();toast('নথি সেভ হয়েছে। সবার ফোনে চলে যাবে।');
+    }
+    if(_file){
+      toast('পিডিএফ আপলোড হচ্ছে…');
+      if(FB.cfg&&window.firebase&&firebase.storage){
+        try{
+          var _ref=firebase.storage().ref('nothipotro/'+Date.now()+'_'+_file.name);
+          _ref.put(_file).then(function(){return _ref.getDownloadURL();}).then(function(url){nothiSaveFinal(url);}).catch(function(){toast('আপলোড হয়নি, লিংক ব্যবহার করুন।');});
+          return;
+        }catch(e){}
+      }
+      var _rd=new FileReader();
+      _rd.onload=function(){nothiSaveFinal(_rd.result);};
+      _rd.readAsDataURL(_file);
+      return;
+    }
+    nothiSaveFinal(_uu);
+    return;
+  }
   if(f==='adminAdd'){
     if(!canManageAdmins()){toast('শুধু Super Admin, Admin যোগ করতে পারবেন।');return;}
     var _an=document.getElementById('aa-name').value.trim(),_ae=document.getElementById('aa-email').value.trim().toLowerCase();
@@ -2796,7 +2956,7 @@ function fbWatch(list,col,q,cb){
 }
 function fbDetach(){
   FB.unsubs.forEach(function(f){try{f();}catch(e){}});FB.unsubs=[];
-  ['apps','loans','donations','nasihats','admins','history','alsApps'].forEach(function(c){FB.sent[c]={};FB.loaded[c]=false;});
+  ['apps','loans','donations','nasihats','nothipotro','admins','history','alsApps'].forEach(function(c){FB.sent[c]={};FB.loaded[c]=false;});
   if(FB.cfg&&typeof ALS_APPS!=='undefined')ALS_APPS=[];
 }
 function watchNotifs(){
@@ -2816,6 +2976,7 @@ function fbWatchPublic(){
   fbWatch(FB.pub,'committee',FB.db.collection('committee'),function(a){S.committee=a.sort(function(x,y){return numId(x)-numId(y);});});
   FB.pub.push(FB.db.doc('settings/payments').onSnapshot(function(d){applyPay(d.exists?d.data():{});fbRender();},function(e){}));
   fbWatch(FB.pub,'beneficiaries',FB.db.collection('beneficiaries'),function(a){S.pubBen=a.sort(function(x,y){return x.disbursed<y.disbursed?1:-1;});});
+  fbWatch(FB.pub,'nothipotro',FB.db.collection('nothipotro'),function(a){if(a.length)S.nothipotro=a;});
 }
 function fbWatchMine(){
   fbWatch(FB.unsubs,'apps',FB.db.collection('apps').where('uid','==',FB.uid),function(a){S.apps=a.sort(function(x,y){return numId(y)-numId(x);});});
@@ -2826,6 +2987,7 @@ function fbWatchAdmin(){
   fbWatch(FB.unsubs,'loans',FB.db.collection('loans'),function(a){S.loans=a.sort(function(x,y){return numId(x)-numId(y);});});
   if(isSuperRole())fbWatch(FB.unsubs,'donations',FB.db.collection('donations'),function(a){S.donations=a.sort(function(x,y){return (x.on<y.on)?1:(x.on>y.on?-1:numId(y)-numId(x));});});
   fbWatch(FB.unsubs,'nasihats',FB.db.collection('nasihats'),function(a){if(a.length)S.nasihats=a;});
+  fbWatch(FB.unsubs,'nothipotro',FB.db.collection('nothipotro'),function(a){if(a.length)S.nothipotro=a;});
   if(isSuperRole())fbWatch(FB.unsubs,'admins',FB.db.collection('admins'),function(a){if(a.length)S.admins=a;});
   fbWatch(FB.unsubs,'alsApps',FB.db.collection('alsApps'),function(a){ALS_APPS=a.sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0);});});
   if(isSuperRole())fbWatch(FB.unsubs,'history',FB.db.collection('history').orderBy('at','desc').limit(100),function(a){if(a.length)S.history=a;});
@@ -2849,6 +3011,7 @@ function fbSave(){
     push('loans',S.loans,false);
     if(isSuperRole())push('donations',S.donations,true);
     push('nasihats',S.nasihats,true);
+    push('nothipotro',S.nothipotro,true);
     if(isSuperRole())push('admins',S.admins,true);
     if(isSuperRole())push('history',S.history.slice(0,100),true);
     if(FB.loaded.alsApps)push('alsApps',ALS_APPS,true);
