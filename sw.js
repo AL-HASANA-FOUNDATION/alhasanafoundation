@@ -1,4 +1,17 @@
-/* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 */
+/* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 (v7: cache refreshed for new role rules) */
+
+// ===== PWA Cache - ager motoi =====
+const CACHE = 'alhasana-v7';
+const CORE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-384.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
+];
+
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
@@ -40,18 +53,6 @@ self.addEventListener('notificationclick', function(event) {
     })
   );
 });
-
-// ===== PWA Cache - ager motoi =====
-const CACHE = 'alhasana-v6';
-const CORE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-384.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
-];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
