@@ -66,6 +66,7 @@ img,svg,video{max-width:100%;height:auto}
 .dots-menu button span.ic.ic-admin{background:#7C3AED}
 .dots-menu button span.ic.ic-donation{background:#DB2777}
 .dots-menu button span.ic.ic-nothipotro{background:#0B6B3A}
+.dots-menu button span.ic.ic-share{background:#16A34A}
 .nothi-card{display:flex;gap:12px;align-items:flex-start}
 .nothi-ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
 .nothi-ic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -895,12 +896,14 @@ header.top .wrap{gap:6px}
   <button class="dots-btn" id="dotsBtn" data-a="dotsMenu" aria-label="মেনু" aria-expanded="false" aria-haspopup="true"><span class="dots-ic" aria-hidden="true"><i></i><i></i><i></i></span></button>
 </div>
 <div class="dots-menu" id="dotsMenu" hidden role="menu" aria-label="Home মেনু">
-<button data-a="dotsGo" data-v="donation" role="menuitem"><span class="ic ic-donation" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg></span>ডোনেশন</button>
-<button data-a="dotsGo" data-v="about" role="menuitem"><span class="ic ic-about" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>আমাদের সম্পর্কে</button>
+
 <button data-a="dotsGo" data-v="goal" role="menuitem"><span class="ic ic-goal" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>প্রধান উদ্দেশ্য</button>
+<button data-a="dotsGo" data-v="about" role="menuitem"><span class="ic ic-about" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>আমাদের সম্পর্কে</button>
+<button data-a="dotsGo" data-v="donation" role="menuitem"><span class="ic ic-donation" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg></span>ডোনেশন</button>
+<button data-a="appShare" role="menuitem"><span class="ic ic-share" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98"/><path d="M15.41 6.51l-6.82 3.98"/></svg></span>অ্যাপ শেয়ার করুন</button>
 <button data-a="dotsGo" data-v="committee" role="menuitem"><span class="ic ic-committee" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>কার্যকর কমিটি</button>
-<button data-a="dotsGo" data-v="admin" role="menuitem"><span class="ic ic-admin" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>কমিটি লগইন</button>
 <button data-a="dotsGo" data-v="nothipotro" role="menuitem"><span class="ic ic-nothipotro" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/></svg></span>নথিপত্র</button>
+<button data-a="dotsGo" data-v="admin" role="menuitem"><span class="ic ic-admin" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>কমিটি লগইন</button>
 
 </div>
 </header>
@@ -2212,6 +2215,24 @@ function nothiPrint(id){
   setTimeout(function(){try{fr.contentWindow.print();}catch(e){}},1200);
   toast('প্রিন্ট উইন্ডো খুলছে…');
 }
+function shareApp(){
+  var _dm=document.getElementById('dotsMenu');if(_dm)_dm.hidden=true;var _db=document.getElementById('dotsBtn');if(_db)_db.setAttribute('aria-expanded','false');
+  var _url=(location.protocol.indexOf('http')===0)?(location.origin+location.pathname):location.href.split('#')[0];
+  var _title='আল হাসানা ফাউন্ডেশন';
+  var _text='আল হাসানা ফাউন্ডেশন অ্যাপ - কর্জে হাসানা সহায়তা, ডোনেশন আর আবেদন সব এক জায়গায়। অ্যাপটি দেখুন:';
+  function _copyFallback(){
+    var _full=_text+' '+_url;
+    function _done(){toast('অ্যাপের লিংক কপি হয়েছে। এখন হোয়াটসঅ্যাপ / মেসেঞ্জারে পেস্ট করে পাঠাতে পারবেন।');}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(_full).then(_done).catch(function(){_taCopy();});}
+    else{_taCopy();}
+    function _taCopy(){var _ta=document.createElement('textarea');_ta.value=_full;document.body.appendChild(_ta);_ta.select();try{document.execCommand('copy');_done();}catch(e){toast(_full);}document.body.removeChild(_ta);}
+  }
+  if(navigator.share){
+    navigator.share({title:_title,text:_text,url:_url}).catch(function(e){if(e&&e.name==='AbortError')return;_copyFallback();});
+  }else{
+    _copyFallback();
+  }
+}
 function nothiShare(id){
   var d=nothiById(id);if(!d)return;
   if(!(d.pdfUrl||'').trim()){toast('এই কাগজের পিডিএফ এখনো যোগ করা হয়নি।');return;}
@@ -2654,6 +2675,7 @@ document.addEventListener('click',function(e){
     case 'nothiView':nothiOpen(id);break;
     case 'nothiPrint':nothiPrint(id);break;
     case 'nothiShare':nothiShare(id);break;
+    case 'appShare':shareApp();break;
     case 'nothiEdit':nothiEditId=id;adminTab='nothipotro';render();window.scrollTo(0,0);break;
     case 'nothiCancel':nothiEditId='';render();break;
     case 'nothiToggle':var _nt=nothiById(id);if(_nt){_nt.active=_nt.active===false?true:false;addHistory('nothi_toggle',_nt.title,_nt.active?'নথি চালু করলেন':'নথি বন্ধ রাখলেন');save();render();toast(_nt.active?'নথি চালু হয়েছে।':'নথি বন্ধ রাখা হয়েছে।');}break;
@@ -3290,7 +3312,7 @@ function alsSubmitRec(base){
 function viewAls(){
   if(ALS_STATE.submitted){
     var s=ALS_STATE.submitted;
-    return '<h2>আলোকিত সমাজ উদ্যোগ</h2><p class="muted" style="margin-top:-6px">আল হাসানা ফাউন্ডেশন</p><section class="card stack" style="text-align:center"><div style="font-size:42px">✓</div><h3>ধন্যবাদ, আবেদন জমা হয়েছে</h3><p class="muted">ফাউন্ডেশন থেকে যোগাযোগ করা হবে।</p><p class="small"><b>আবেদন নম্বরটি লিখে রাখুন বা ছবি সেভ করুন।</b> পরে আবেদন নম্বর ও মোবাইল নম্বর দিয়ে অবস্থা দেখতে পারবেন।</p><div class="card stack" style="background:var(--surface2);text-align:left"><div><b>আবেদন নম্বর: </b>'+esc(s.num)+'</div><div><b>প্রতিযোগিতা: </b>'+esc(s.competition)+'</div><div><b>কার জন্য: </b>'+esc(s.applicantLabel)+'</div><div><b>নাম: </b>'+esc(s.name)+'</div></div><div class="actions"><button class="btn primary" data-a="als-img" data-id="'+esc(s.id||'')+'">ছবি সেভ</button><button class="btn" data-a="als-copy" data-id="'+esc(s.id||'')+'">কপি (PDF)</button><button class="btn" data-als="reset">আরেকটি আবেদন</button><button class="btn" data-als="back">সেবা পাতায় ফিরুন</button></div></section>'+alsCheckHtml();
+    return '<h2>আলোকিত সমাজ উদ্যোগ</h2><p class="muted" style="margin-top:-6px">আল হাসানা ফাউন্ডেশন</p><section class="card stack" style="text-align:center"><div style="font-size:42px">✓</div><h3>ধন্যবাদ, আবেদন জমা হয়েছে</h3><p class="muted">ফাউন্ডেশন থেকে যোগাযোগ করা হবে।</p><p class="small"><b>আবেদন নম্বরটি লিখে রাখুন বা ছবি সেভ করুন।</b> পরে আবেদন নম্বর ও মোবাইল নম্বর দিয়ে অবস্থা দেখতে পারবেন।</p><div class="card stack" style="background:var(--surface2);text-align:left"><div><b>আবেদন নম্বর: </b>'+esc(s.num)+'</div><div><b>প্রতিযোগিতা: </b>'+esc(s.competition)+'</div><div><b>কার জন্য: </b>'+esc(s.applicantLabel)+'</div><div><b>নাম: </b>'+esc(s.name)+'</div></div><div class="actions"><button class="btn primary" data-a="als-img" data-id="'+esc(s.id||'')+'">ছবি সেভ</button><button class="btn" data-a="als-copy" data-id="'+esc(s.id||'')+'">কপি (PDF)</button><button class="btn" data-als="reset">আরেকটি আবেদন</button><button class="btn" data-als="back">বন্ধ করুন</button></div></section>'+alsCheckHtml();
   }
   var comps=[['moktob','মক্তব','মক্তবের শিক্ষার্থীদের জন্য।'],['quran-shikkha','কুরআন শিক্ষা','কুরআন পড়া ও শেখার প্রতিযোগিতা।'],['quiz','ইসলামিক কুইজ','ইসলাম নিয়ে মজার প্রশ্নোত্তর।'],['namaz','নামাজ প্রতিযোগিতা','নামাজ শেখা ও আদায়ের প্রতিযোগিতা।'],['hifz','কুরআন হিফজ','মুখস্থ করা অংশ শোনানোর প্রতিযোগিতা।'],['other','অন্যান্য','উপরের তালিকায় না থাকলে এখানে লিখুন।']];
   var compHtml=comps.map(function(c){var sel=ALS_STATE.competition===c[0];return '<button type="button" data-als="comp" data-v="'+c[0]+'" class="card" style="text-align:left;cursor:pointer;'+(sel?'border-color:var(--accent);background:var(--accent-soft)':'')+'"><b>'+c[1]+'</b><div class="small muted">'+c[2]+'</div>'+(sel?'<div class="small" style="color:var(--accent)"><b>✓ বাছাই করা</b></div>':'')+'</button>';}).join('');
