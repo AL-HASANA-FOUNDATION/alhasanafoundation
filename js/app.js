@@ -34,7 +34,7 @@ var LOGIN_ENABLED=false;
 try{var _th=localStorage.getItem('ahf-theme');if(_th){document.documentElement.setAttribute('data-theme',_th);}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}var _sw0=document.getElementById('themeSwitch');if(_sw0)_sw0.setAttribute('aria-checked',document.documentElement.getAttribute('data-theme')==='dark'?'true':'false');}catch(e){}
 /* Images: Logo & Home Photos (separate files) */
 var LOGO='assets/images/logo.png';
-var HOMEPHOTO='assets/images/home-assets/images/photo.jpg';
+var HOMEPHOTO='assets/images/home-photo.jpg';
 var HOMEPHOTO2='assets/images/home-photo-2.jpg';
 var PHOTO='assets/images/photo.jpg';
 var MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
