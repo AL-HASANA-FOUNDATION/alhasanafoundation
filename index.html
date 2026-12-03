@@ -2613,6 +2613,7 @@ document.addEventListener('click',function(e){
     case 'gfbclose':gs.open=false;gs.err={};renderGate();break;
     case 'gfbmode':gs.mode=gs.mode==='reg'?'login':'reg';gs.err={};renderGate();break;
     case 'gfbhome':route='home';try{history.replaceState(null,'','#home');}catch(x){}render();window.scrollTo(0,0);break;
+    case 'gfbseba':route='seba';try{history.replaceState(null,'','#seba');}catch(x){}render();window.scrollTo(0,0);break;
     case 'gback':gs.step=1;gs.err={};renderGate();break;
     case 'gresend':if(Date.now()-gs.sentAt>=30000){gs.code=newCode();gs.sentAt=Date.now();toast('নতুন কোড পাঠানো হয়েছে');renderGate();}break;
     case 'sigclear':draft.sig='';render();break;
@@ -3171,12 +3172,13 @@ function renderFbGate(){
 }
 function fbGatePage(){
   var isApply=route==='apply';
+  var gateCloseA=isApply?'gfbseba':'gfbhome';
   var head='<h2 class="gp-title">'+(isApply?'ঋণের আবেদন':'আমার ঋণ')+'</h2>';
   var preview='<div class="gp-prev"><div class="gp-blur"><div class="small muted">মোট ঋণ</div><div class="gp-amt">৳ ০০,০০০</div><div class="gp-bar"><i></i></div><div class="small muted">পরবর্তী কিস্তি: ০০ ডিসেম্বর</div></div><div class="gp-blur" style="margin-top:12px;height:110px"></div></div>';
   var mh='<div class="gm-head"><img src="'+LOGO+'" alt=""><div class="gm-name">আল হাসানা ফাউন্ডেশন</div><div class="gm-tag">Together we work for the hereafter</div></div>';
   var body;
   if(!FB.ready){
-    body='<div class="gm-body"><p class="muted">অপেক্ষা করুন…</p><div class="gp-links"><button class="btn sm" type="button" data-a="gfbhome">✕ বন্ধ করুন</button></div></div>';
+    body='<div class="gm-body"><p class="muted">অপেক্ষা করুন…</p><div class="gp-links"><button class="btn sm" type="button" data-a="'+gateCloseA+'">✕ বন্ধ করুন</button></div></div>';
   }else{
     var reg=gs.mode==='reg';
     body='<form data-form="gfb" class="gm-body" novalidate><h3 class="gp-h">'+(reg?'নতুন অ্যাকাউন্ট খুলুন':(isApply?'ঋণের আবেদন করতে প্রবেশ করুন':'আপনার ঋণের হিসাব দেখতে প্রবেশ করুন'))+'</h3>'+
@@ -3187,7 +3189,7 @@ function fbGatePage(){
     (reg?gfield('g-pass2','পাসওয়ার্ড আবার লিখুন','pass2','<input id="g-pass2" data-g="pass2" type="password" autocomplete="new-password" value="'+esc(gs.pass2)+'">','pass2'):'')+
     (gs.err.form?'<p class="err">'+esc(gs.err.form)+'</p>':'')+
     '<button class="btn primary block" type="submit"'+(gs.busy?' disabled':'')+'>'+(gs.busy?'অপেক্ষা করুন…':(reg?'অ্যাকাউন্ট খুলুন':'প্রবেশ করুন'))+'</button>'+
-    '<div class="gm-links"><button class="gm-link" type="button" data-a="gfbmode">'+(reg?'আগেই অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট')+'</button><button class="gm-link" type="button" data-a="gfbhome">✕ বন্ধ করুন</button></div>'+
+    '<div class="gm-links"><button class="gm-link" type="button" data-a="gfbmode">'+(reg?'আগেই অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট')+'</button><button class="gm-link" type="button" data-a="'+gateCloseA+'">✕ বন্ধ করুন</button></div>'+
     (reg?'':'<p class="small muted">⚠️ পাসওয়ার্ড মনে রাখুন, কাউকে দেবেন না। হারিয়ে গেলে আপনার তথ্য দেখতে পারবেন না।</p>')+
     '</form>';
   }
