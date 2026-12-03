@@ -1,21 +1,221 @@
-// Firestore Rules - fcmTokens এর জন্য এই ২ লাইন যোগ করো
-// Firebase Console > Firestore Database > Rules এ গিয়ে
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // আগের rules গুলো যেমন আছে থাকবে...
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperEmail() {
+      return signedIn()
+        && request.auth.token.email == 'rakibulislam727646@gmail.com';
+    }
+
+    function isStaff() {
+      return signedIn()
+        && (
+          isSuperEmail()
+          || (
+            exists(
+              /databases/$(database)/documents/admins/$(request.auth.uid)
+            )
+            && get(
+              /databases/$(database)/documents/admins/$(request.auth.uid)
+            ).data.get('role', 'admin').lower()
+              in ['moderator', 'admin', 'super']
+          )
+        );
+    }
+
+    function roleOf(uid) {
+      return get(
+        /databases/$(database)/documents/admins/$(uid)
+      ).data.get('role', 'admin').lower();
+    }
+
+    function isSuper() {
+      return isSuperEmail()
+        || (
+          signedIn()
+          && exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          )
+          && roleOf(request.auth.uid) == 'super'
+        );
+    }
+
+    function isFullAdmin() {
+      return isSuperEmail()
+        || (
+          isStaff()
+          && roleOf(request.auth.uid) != 'moderator'
+        );
+    }
+
+    match /committee/{id} {
+      allow read: if true;
+      allow write: if isFullAdmin();
+    }
+
+    match /beneficiaries/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
 
     match /notifications/{id} {
       allow read: if true;
-      allow create, delete: if request.auth != null; // শুধু Admin - তোমার আগের rule যেটা ছিল ওইটাই রাখো
+      allow create, update: if isStaff();
+      allow delete: if isFullAdmin();
     }
 
-    // FCM token - যে কেউ (লগইন ছাড়াও) নিজের token সেভ করতে পারবে
+    match /nasihats/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /nothipotro/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isSuper();
+    }
+
+    match /apps/{id} {
+      allow read: if isStaff()
+        || (
+          signedIn()
+          && resource.data.uid == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'submitted';
+
+      allow update: if isFullAdmin()
+        || (
+          isStaff()
+          && resource.data.status in ['submitted', 'under_review']
+          && request.resource.data.status in ['submitted', 'under_review']
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['status', 'note'])
+        );
+
+      allow delete: if isFullAdmin();
+    }
+
+    match /loans/{id} {
+      allow read: if isStaff()
+        || (
+          signedIn()
+          && resource.data.uid == request.auth.uid
+        );
+
+      allow create: if isFullAdmin();
+
+      allow update: if isFullAdmin()
+        || (
+          isStaff()
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['ins'])
+          && request.resource.data.ins.size()
+            == resource.data.ins.size()
+        );
+
+      allow delete: if isFullAdmin();
+    }
+
+    match /alsApps/{id} {
+      allow get: if true;
+      allow list: if isStaff();
+
+      allow create: if request.resource.data.id == id
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.reason == ''
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() < 150
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.size() < 25
+        && request.resource.data.keys().size() < 30
+        && !('decidedBy' in request.resource.data);
+
+      allow update: if isStaff()
+        && request.resource.data.status
+          in ['submitted', 'under_review', 'approved', 'rejected']
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'status',
+            'reason',
+            'decidedBy',
+            'decidedByEmail',
+            'decidedRole',
+            'decidedAt'
+          ]);
+
+      allow delete: if isStaff();
+    }
+
+    match /meta/alsCounter {
+      allow get: if true;
+      allow create: if request.resource.data.n == 1;
+      allow update: if request.resource.data.diff(resource.data)
+        .affectedKeys()
+        .hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1;
+    }
+
+    match /donations/{id} {
+      allow read, write: if isSuper();
+    }
+
+    match /history/{id} {
+      allow create: if isStaff();
+      allow read, update, delete: if isSuper();
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn()
+        && (
+          request.auth.uid == uid
+          || isSuper()
+        );
+      allow list: if isSuper();
+      allow create, update, delete: if isSuper();
+    }
+
     match /fcmTokens/{token} {
-      allow read: if false; // কেউ পড়তে পারবে না, শুধু Cloud Function পড়বে
-      allow create, update: if true;
-      allow delete: if false;
+      allow read: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.keys()
+          .hasOnly([
+            'token',
+            'createdAt',
+            'updatedAt',
+            'platform',
+            'ua'
+          ])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token == token;
+    }
+
+    match /meta/counter {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.apps == 1;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['apps'])
+        && request.resource.data.apps
+          == resource.data.apps + 1;
     }
   }
 }
