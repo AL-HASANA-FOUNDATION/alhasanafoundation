@@ -3081,7 +3081,7 @@ function fbAuthChanged(u){
     user={name:u.displayName||'',phone:ph};
     myLoanAuth={name:user.name||ph,phone:ph,appNo:'',fb:true};
     if(!draft.name)draft.name=user.name;if(!draft.phone)draft.phone=ph;
-    fbWatchMine();FB.ready=true;render();
+    fbWatchMine();FB.ready=true;render();fcmSyncAfterAuth();
   }else{
     FB.db.doc('admins/'+u.uid).get().then(function(d){
       if(d.exists){
@@ -3093,7 +3093,7 @@ function fbAuthChanged(u){
         user={name:curAdmin.name,phone:''};myLoanAuth=null;
         fbWatchAdmin();
       }else{fbAdminErr='এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।';FB.auth.signOut();}
-      FB.ready=true;render();
+      FB.ready=true;render();fcmSyncAfterAuth();
     }).catch(function(e){fbAdminErr='অ্যাডমিন যাচাই করা যায়নি ('+fbMsg(e)+')।';FB.auth.signOut();FB.ready=true;render();});
   }
 }
@@ -3102,7 +3102,10 @@ function fbAuthChanged(u){
 function fcmSaveToken(token){
   if(!token) return;
   try{ localStorage.setItem(FCM_TOKEN_KEY, token); }catch(e){}
-  if(!FB.db) return;
+  // FCM token Firestore-এ শুধু authenticated user-এর জন্য save হবে।
+  // Login হওয়ার আগে token পাওয়া গেলেও localStorage-এ থাকবে;
+  // auth complete হলে fcmSyncAfterAuth() আবার token save করবে।
+  if(!FB.db || !FB.auth || !FB.auth.currentUser) return;
   // Token টা Firestore এ সেভ হবে, Cloud Function এই token গুলোতে পুশ পাঠাবে
   FB.db.collection('fcmTokens').doc(token).set({
     token: token,
@@ -3111,6 +3114,12 @@ function fcmSaveToken(token){
     platform: 'web',
     ua: (navigator.userAgent||'').slice(0,200)
   }, {merge:true}).catch(function(e){ console.log('FCM token save fail', e); });
+}
+function fcmSyncAfterAuth(){
+  if(!FB.auth || !FB.auth.currentUser) return;
+  if(!('Notification' in window)) return;
+  if(Notification.permission !== 'granted') return;
+  fcmGetToken();
 }
 function fcmShowForeground(title, body){
   // অ্যাপ খোলা থাকলে ভিতরে toast + bell badge দেখাবে
