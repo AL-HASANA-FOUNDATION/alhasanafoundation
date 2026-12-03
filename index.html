@@ -3158,11 +3158,8 @@ function fcmGetToken(){
     return token;
   }).catch(function(e){
     console.log('FCM getToken fail', e);
-    // SW ready না হলে আবার চেষ্টা - firebase-messaging-sw.js fallback
-    return FB.messaging.getToken({ vapidKey: FCM_VAPID_KEY }).then(function(token){
-      if(token) fcmSaveToken(token);
-      return token;
-    }).catch(function(e2){ console.log('FCM getToken 2nd fail', e2); return null; });
+    // একই registered sw.js ব্যবহার করা হবে; fallback SW দিয়ে duplicate registration হবে না।
+    return null;
   });
 }
 function fcmRequestPermission(){
