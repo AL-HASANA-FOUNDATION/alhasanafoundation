@@ -23,12 +23,13 @@ This repository contains the web/PWA application for Al Hasana Foundation.
 - `manifest.json` — PWA configuration
 - `sw.js` — PWA service worker
 - `firebase-messaging-sw.js` — Firebase Cloud Messaging service worker
-- Root image/icon files — application assets required by the current PWA
+- `assets/images/` — application images and payment assets
+- `assets/icons/` — PWA icons
 - `docs/` — project documentation and reference files
 
 ## Important
 
-The application currently uses root-relative asset paths. Core application files and required image/icon assets therefore remain in the repository root to avoid breaking Firebase Hosting, PWA, or FCM functionality.
+Core application files remain in the repository root because the current Firebase Hosting, PWA, and FCM setup depends on these paths. Application images and PWA icons are organized under the `assets/` directory.
 
 ## Hosting
 
