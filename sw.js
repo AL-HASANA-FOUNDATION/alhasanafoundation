@@ -1,7 +1,7 @@
 /* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 (v7: cache refreshed for new role rules) */
 
 // ===== PWA Cache - ager motoi =====
-const CACHE = 'alhasana-v8';
+const CACHE = 'alhasana-v9';
 const CORE = [
   './',
   './index.html',
