@@ -1,7 +1,7 @@
 /* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 (v7: cache refreshed for new role rules) */
 
 // ===== PWA Cache - ager motoi =====
-const CACHE = 'alhasana-v9';
+const CACHE = 'alhasana-v10';
 const CORE = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const CORE = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-384.png',
   './assets/icons/icon-512.png',
-  './assets/icons/apple-touch-icon.png'
+  './assets/icons/apple-touch-icon.png',
+  './assets/images/logo.png',
+  './assets/images/home-photo.jpg',
+  './assets/images/home-photo-2.jpg'
 ];
 
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
