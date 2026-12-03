@@ -1761,6 +1761,7 @@ document.addEventListener('click',function(e){
     case 'printReceipt':var _ot=document.title;if(copyTitle)document.title=copyTitle;window.print();setTimeout(function(){document.title=_ot;},1500);break;
     case 'closeReceipt':var _rp=document.getElementById('receipt-print');if(_rp){_rp.hidden=true;_rp.innerHTML='';}var _pps=document.getElementById('slipPageStyle');if(_pps)_pps.remove();copyTitle='';break;
     case 'bell':var _dmB=document.getElementById('dotsMenu');if(_dmB)_dmB.hidden=true;var _dbB=document.getElementById('dotsBtn');if(_dbB)_dbB.setAttribute('aria-expanded','false');if(panelOpen)closePanel();else openPanel();break;
+    case 'enable-push':fcmRequestPermission();break;
     case 'next':if(validate()){step++;window.scrollTo(0,0);}render();break;
     case 'back':step--;errs={};window.scrollTo(0,0);render();break;
     case 'submit':if(validate()){submitApp();window.scrollTo(0,0);}render();break;
