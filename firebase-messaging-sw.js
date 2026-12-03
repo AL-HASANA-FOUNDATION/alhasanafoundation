@@ -26,8 +26,8 @@ messaging.onBackgroundMessage(function(payload) {
   var body = n.body || d.body || '';
   var options = {
     body: body,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/icon-192.png',
     data: { url: '/#' + (d.url || 'home') }
   };
   return self.registration.showNotification(title, options);

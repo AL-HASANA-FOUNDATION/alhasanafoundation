@@ -9,13 +9,13 @@
     4. Main Content (rendered by JS)
     5. Floating Contact Button
     6. Scripts - Config, Helpers, Views, Admin, ALS
-  Images are separate files in same folder (logo.png, home-photo.jpg...)
+  Images are separate files in same folder (assets/images/logo.png, assets/images/home-assets/images/photo.jpg...)
   Do not move index.html alone - keep images with it.
 ============================================================ -->
 <html>
 
 <!-- Head: Meta, Fonts, Styles -->
-<head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B6B3A"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Al Hasana"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><style>
+<head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B6B3A"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Al Hasana"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png"><style>
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none}
@@ -963,10 +963,10 @@ var FB={cfg:FIREBASE_CONFIG,on:false,ready:false,db:null,auth:null,uid:null,isAd
 var LOGIN_ENABLED=false;
 try{var _th=localStorage.getItem('ahf-theme');if(_th){document.documentElement.setAttribute('data-theme',_th);}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.setAttribute('data-theme','light');}var _sw0=document.getElementById('themeSwitch');if(_sw0)_sw0.setAttribute('aria-checked',document.documentElement.getAttribute('data-theme')==='dark'?'true':'false');}catch(e){}
 /* Images: Logo & Home Photos (separate files) */
-var LOGO='logo.png';
-var HOMEPHOTO='home-photo.jpg';
-var HOMEPHOTO2='home-photo-2.jpg';
-var PHOTO='photo.jpg';
+var LOGO='assets/images/logo.png';
+var HOMEPHOTO='assets/images/home-assets/images/photo.jpg';
+var HOMEPHOTO2='assets/images/home-photo-2.jpg';
+var PHOTO='assets/images/photo.jpg';
 var MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 var METHODS={cash:'হাতে নগদ',bkash:'বিকাশ',nagad:'নগদ অ্যাপ',bank:'ব্যাংক'};
 var PURPOSES=['উদ্যোক্তা ঋণ','কৃষি ঋণ','পরিবহন ঋণ','অন্যান্য ঋণ'];
@@ -2138,9 +2138,9 @@ function initSlides(){
 }
 
 function payLogo(cls){
-  if(cls==='bkash') return '<img src="bkash.png" alt="bKash logo" loading="lazy" decoding="async">';
-  if(cls==='nagad') return '<img src="nagad.png" alt="Nagad (নগদ) logo" loading="lazy" decoding="async">';
-  if(cls==='rocket') return '<img src="rocket.png" alt="Rocket (রকেট) logo" loading="lazy" decoding="async">';
+  if(cls==='bkash') return '<img src="assets/images/bkash.png" alt="bKash logo" loading="lazy" decoding="async">';
+  if(cls==='nagad') return '<img src="assets/images/nagad.png" alt="Nagad (নগদ) logo" loading="lazy" decoding="async">';
+  if(cls==='rocket') return '<img src="assets/images/rocket.png" alt="Rocket (রকেট) logo" loading="lazy" decoding="async">';
   return '<svg width="104" height="30" viewBox="0 0 110 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bank logo"><path d="M14 4L26 10L2 10Z" fill="#0E5B46"/><rect x="4" y="12" width="3" height="10" fill="#0E5B46"/><rect x="10" y="12" width="3" height="10" fill="#0E5B46"/><rect x="16" y="12" width="3" height="10" fill="#0E5B46"/><rect x="22" y="12" width="3" height="10" fill="#0E5B46"/><rect x="2" y="24" width="24" height="3" rx="1" fill="#0E5B46"/><text x="30" y="21" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" fill="#0E5B46">Bank</text></svg>';
 }
 var PAY_APPS={bkash:'com.bKash.customerapp',nagad:'com.konasl.nagad',rocket:'com.dbbl.mbs.apps.main'};

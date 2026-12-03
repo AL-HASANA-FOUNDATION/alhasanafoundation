@@ -6,10 +6,10 @@ const CORE = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-384.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-384.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/apple-touch-icon.png'
 ];
 
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
@@ -32,8 +32,8 @@ try {
     var d = (payload && payload.data) || {};
     return self.registration.showNotification(n.title || d.title || 'আল হাসানা ফাউন্ডেশন', {
       body: n.body || d.body || '',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/assets/icons/icon-192.png',
+      badge: '/assets/icons/icon-192.png',
       data: { url: '/#' + (d.url || 'home') }
     });
   });
