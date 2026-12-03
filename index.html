@@ -2738,6 +2738,7 @@ document.addEventListener('click',function(e){
       }
       if(!_finalFirst||_finalFirst<t){toast('প্রথম কিস্তির তারিখ আজকের আগের হতে পারবে না।');break;}
       ap.status='approved';ap.finalAmount=_finalAmt;ap.finalMonths=_finalMonths;ap.finalFirst=_finalFirst;
+      if(isScholarshipType(ap.type)){addHistory('app_approve',ap?ap.no:id,'শিক্ষা বৃত্তি অনুমোদন - এককালীন দান');save();toast('শিক্ষা বৃত্তি অনুমোদিত হয়েছে। এটি ঋণ নয়, তাই কিস্তির তালিকা তৈরি হবে না।');render();break;}
       S.loans.push({id:'L'+Date.now(),uid:ap.uid||'',appNo:ap.no,name:ap.name,phone:toWa(ap.wa||ap.phone),amount:_finalAmt,n:_finalMonths,disbursed:t,ins:schedule(_finalAmt,_finalMonths,_finalFirst),consent:false,origAmount:ap.amount,origMonths:ap.months});
       addHistory('app_approve',ap?ap.no:id,_usedProposal?'আবেদন অনুমোদন - চূড়ান্ত: '+money(_finalAmt)+' / '+bn(_finalMonths)+' কিস্তি / প্রথম '+_finalFirst+' (আবেদনকারী চেয়েছিলেন: '+money(ap.amount)+' / '+bn(ap.months)+' কিস্তি)':'আবেদন অনুমোদন করলেন');
       save();toast('অনুমোদিত। ফাইনাল শর্তে কিস্তির সময়সূচি তৈরি হয়েছে।');render();break;
