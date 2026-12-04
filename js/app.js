@@ -2611,7 +2611,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var m
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js?v3?v2').catch(function(e){ console.log('SW fail', e); });
+    navigator.serviceWorker.register('sw.js').catch(function(e){ console.log('SW fail', e); });
   });
 }
 
