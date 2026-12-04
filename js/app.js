@@ -2291,7 +2291,7 @@ function fbGatePage(){
     (reg?gfield('g-pass2','পাসওয়ার্ড আবার লিখুন','pass2','<input id="g-pass2" data-g="pass2" type="password" autocomplete="new-password" value="'+esc(gs.pass2)+'">','pass2'):'')+
     (gs.err.form?'<p class="err">'+esc(gs.err.form)+'</p>':'')+
     '<button class="btn primary block" type="submit"'+(gs.busy?' disabled':'')+'>'+(gs.busy?'অপেক্ষা করুন…':(reg?'অ্যাকাউন্ট খুলুন':'প্রবেশ করুন'))+'</button>'+
-    '<div class="gm-links"><button class="gm-link" type="button" data-a="gfbmode">'+(reg?'আগেই অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট')+'</button><button class="gm-link" type="button" data-a="'+gateCloseA+'">✕ বন্ধ করুন</button></div>'+
+    '<div class="gm-links"><button class="gm-link" type="button" data-a="gfbmode">'+(reg?'অ্যাকাউন্ট আছে':'নতুন অ্যাকাউন্ট')+'</button><button class="gm-link" type="button" data-a="'+gateCloseA+'">✕ বন্ধ করুন</button></div>'+
     (reg?'':'<p class="small muted">⚠️ পাসওয়ার্ড মনে রাখুন, কাউকে দেবেন না। হারিয়ে গেলে আপনার তথ্য দেখতে পারবেন না।</p>')+
     '</form>';
   }
