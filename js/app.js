@@ -1366,7 +1366,7 @@ function viewDonation(){
     +(DONATE.branch?'<tr><td>Branch</td><td><b>'+esc(DONATE.branch)+'</b></td></tr>':'')+'</table>'
     +'<div class="actions" style="margin-top:12px"><button class="btn sm primary" data-a="copyDonate" data-v="'+esc(DONATE.bankAcc)+'">Copy Account Number</button></div></section>')
     +(anyPay?'':'<div class="card"><p class="muted">পেমেন্টের নম্বর শিগগিরই যোগ করা হবে।</p></div>')
-    +'<div class="actions"><button class="btn sm" data-a="donateHide">লুকান</button></div></section>';
+    +'<div class="actions"><button class="btn sm" data-a="donateHide">ছোট করুন</button></div></section>';
   return hero+cta+methods;
 }
 
