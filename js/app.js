@@ -2635,6 +2635,27 @@ if ('serviceWorker' in navigator) {
 /* Muslim — ডেমো থেকে অ্যাপে: নামাজের সময়, কাউন্টডাউন, আবহাওয়া, জুমা, কিবলা, রমজান */
 (function(){
   var muslimTimer = null;
+  /* ===== 5 WAQT AUTO BG - Added ===== */
+  var MUSLIM_BG = {
+    fajr: 'assets/images/bg-fajr.jpg',
+    dhuhr: 'assets/images/bg-dhuhr.jpg',
+    juma: 'assets/images/bg-dhuhr.jpg',
+    asr: 'assets/images/bg-asr.jpg',
+    maghrib: 'assets/images/bg-maghrib.jpg',
+    isha: 'assets/images/bg-isha.jpg'
+  };
+  function muslimBgKey(key){ if(key==='juma') return 'dhuhr'; return MUSLIM_BG[key] ? key : 'isha'; }
+  function preloadMuslimBg(){ try{ Object.keys(MUSLIM_BG).forEach(function(k){ var im=new Image(); im.src=MUSLIM_BG[k]; }); }catch(e){} }
+  preloadMuslimBg();
+  function applyMuslimBg(hero, key){
+    if(!hero) return;
+    var bgKey = muslimBgKey(key);
+    if(hero.getAttribute('data-bg') !== bgKey){
+      hero.setAttribute('data-bg', bgKey);
+      hero.style.backgroundImage = '';
+    }
+  }
+
   var muslimSelectedDate = new Date();
   var muslimLocName = 'Dhaka';
   var muslimLocLatLng = '';
@@ -2708,7 +2729,7 @@ if ('serviceWorker' in navigator) {
     return ''+
     '<div class="muslim-wrap" data-muslim-view>'+
       '<div class="muslim-topbar"><span class="muslim-date" id="muslimDate">'+bnDate(new Date())+'</span><span class="muslim-weather-pill" id="muslimWeatherPill">🌇 বিকাল • 29°C</span></div>'+
-      '<div class="muslim-hero" id="muslimHero" data-weather="asr"><div class="muslim-hero-sun" id="muslimHeroSun">🌇</div>'+
+      '<div class="muslim-hero" id="muslimHero" data-weather="asr" data-bg="asr"><div class="muslim-hero-sun" id="muslimHeroSun">🌇</div>'+
         '<div class="muslim-arc-wrap"><svg class="muslim-arc-svg" viewBox="0 0 260 150"><path d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="10" stroke-linecap="round"/><path id="muslimArcProg" d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="#0B6B3A" stroke-width="10" stroke-linecap="round" stroke-dasharray="345" stroke-dashoffset="120"/></svg>'+
         '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-label">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
         '<div class="muslim-meta">'+
@@ -2756,7 +2777,7 @@ if ('serviceWorker' in navigator) {
     var cur = getCurrent(now);
     var hero = document.getElementById('muslimHero');
     var w = getWeather(cur.p.key);
-    if(hero){ hero.setAttribute('data-weather', w.w); }
+    if(hero){ hero.setAttribute('data-weather', w.w); applyMuslimBg(hero, cur.p.key); }
     var sun = document.getElementById('muslimHeroSun'); if(sun) sun.textContent = w.icon;
     var pill = document.getElementById('muslimWeatherPill'); if(pill) pill.textContent = w.icon+' এখন '+cur.p.name+' চলছে • '+w.label+' • '+w.temp;
     var nm = document.getElementById('muslimCurrentName'); if(nm) nm.textContent = cur.p.name;
@@ -2925,6 +2946,7 @@ if ('serviceWorker' in navigator) {
     if(!app) return;
     app.innerHTML=muslimHTML();
     initMuslim();
+    try{ var _h=document.getElementById('muslimHero'); if(_h){ var _c=getCurrent(new Date()); applyMuslimBg(_h, _c.p.key); } }catch(e){}
   }
   function createMuslimTab(){
     var b=document.createElement('a');
