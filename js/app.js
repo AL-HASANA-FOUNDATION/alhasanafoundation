@@ -2631,3 +2631,337 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
   window.addEventListener('resize',setH);window.addEventListener('load',setH);setH();
 })();
+/* ===== Muslim সেকশন (আগে index.html-এ ছিল) ===== */
+/* Muslim — ডেমো থেকে অ্যাপে: নামাজের সময়, কাউন্টডাউন, আবহাওয়া, জুমা, কিবলা, রমজান */
+(function(){
+  var muslimTimer = null;
+  var muslimSelectedDate = new Date();
+  var muslimLocName = 'Dhaka';
+  var muslimLocLatLng = '';
+  var muslimAlarmOn = true;
+  var muslimTasbih = 0;
+  var muslimHeading = 0;
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function toMin(s){ var a=s.split(':'); return parseInt(a[0],10)*60+parseInt(a[1],10); }
+  function fmtCountdown(ms){
+    if(ms<0) ms=0;
+    var s=Math.floor(ms/1000);
+    var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+    return pad(h)+':'+pad(m)+':'+pad(ss);
+  }
+  function bnDate(d){
+    var days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+    var months=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    return days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  }
+  function getPrayers(date){
+    var isFri = date.getDay()===5;
+    return [
+      {key:'fajr', name:'ফজর', en:'Fajr', start:'05:05', end:'06:25', icon:'🌅'},
+      {key:isFri?'juma':'dhuhr', name:isFri?'জুমা':'যোহর', en:isFri?'Juma':'Dhuhr', start:'11:53', end:'15:35', icon:isFri?'🕌':'☀️'},
+      {key:'asr', name:'আসর', en:'Asr', start:'15:36', end:'17:10', icon:'🌇'},
+      {key:'maghrib', name:'মাগরিব', en:'Maghrib', start:'17:11', end:'18:31', icon:'🌆'},
+      {key:'isha', name:'এশা', en:'Isha', start:'18:32', end:'05:06', icon:'🌙'}
+    ];
+  }
+  function getWeather(key){
+    var m={
+      fajr:{w:'fajr', label:'ভোর • ঠান্ডা বাতাস', temp:'22°C', icon:'🌅'},
+      dhuhr:{w:'dhuhr', label:'দুপুর • কড়া রোদ', temp:'31°C', icon:'☀️'},
+      juma:{w:'dhuhr', label:'দুপুর • কড়া রোদ', temp:'31°C', icon:'☀️'},
+      asr:{w:'asr', label:'বিকাল • সোনালি আলো', temp:'29°C', icon:'🌇'},
+      maghrib:{w:'maghrib', label:'সূর্যাস্ত', temp:'26°C', icon:'🌆'},
+      isha:{w:'isha', label:'রাত • পরিষ্কার আকাশ', temp:'24°C', icon:'🌙'},
+      morning:{w:'morning', label:'সকাল • রোদ', temp:'28°C', icon:'☀️'}
+    };
+    return m[key]||m.asr;
+  }
+  function getCurrent(now){
+    var mins = now.getHours()*60+now.getMinutes();
+    var pr = getPrayers(now);
+    // সকাল: ফজর শেষ -> যোহর শুরু পর্যন্ত
+    if(mins>=toMin('06:26') && mins<toMin('11:53')) return {p:{key:'morning', name:'সকাল', en:'Morning', start:'06:26', end:'11:53'}, endMin:toMin('11:53')};
+    for(var i=0;i<pr.length;i++){
+      var s=toMin(pr[i].start), e=toMin(pr[i].end);
+      if(pr[i].key==='isha'){
+        if(mins>=s || mins<toMin('05:05')) return {p:pr[i], endMin:toMin('05:05')};
+      } else if(mins>=s && mins<=e){
+        return {p:pr[i], endMin:e};
+      }
+    }
+    // ফজর আগে: এশা চলছে
+    if(mins<toMin('05:05')) return {p:pr[4], endMin:toMin('05:05')};
+    return {p:pr[2], endMin:toMin('17:10')};
+  }
+  function sehriIftarFor(date){
+    // বেস ৪ ডিসেম্বর: সেহরি 05:05, ইফতার 17:11, প্রতি দিন ~১ মিনিট শিফট
+    var base = new Date(2026,11,4);
+    var diff = Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-base)/86400000);
+    var sehriMin = toMin('05:05')+diff;
+    var iftarMin = toMin('17:11')+diff;
+    function fm(m){ m=((m%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
+    return {sehri:fm(sehriMin), iftar:fm(iftarMin), sehriMin:sehriMin, iftarMin:iftarMin};
+  }
+
+  function muslimHTML(){
+    return ''+
+    '<div class="muslim-wrap" data-muslim-view>'+
+      '<div class="muslim-topbar"><span class="muslim-date" id="muslimDate">'+bnDate(new Date())+'</span><span class="muslim-weather-pill" id="muslimWeatherPill">🌇 বিকাল • 29°C</span></div>'+
+      '<div class="muslim-hero" id="muslimHero" data-weather="asr"><div class="muslim-hero-sun" id="muslimHeroSun">🌇</div>'+
+        '<div class="muslim-arc-wrap"><svg class="muslim-arc-svg" viewBox="0 0 260 150"><path d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="10" stroke-linecap="round"/><path id="muslimArcProg" d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="#0B6B3A" stroke-width="10" stroke-linecap="round" stroke-dasharray="345" stroke-dashoffset="120"/></svg>'+
+        '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-label">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
+        '<div class="muslim-meta">'+
+          '<button class="muslim-pill" id="muslimLocBtn" type="button">📍 <span id="muslimLocName">'+muslimLocName+'</span> ▾</button>'+
+          '<button class="muslim-pill gps" id="muslimGpsBtn" type="button">◎ GPS</button>'+
+        '</div>'+
+        '<div class="muslim-loc-menu" id="muslimLocMenu" hidden><button type="button" data-loc="Dhaka" class="active">ঢাকা</button><button type="button" data-loc="Chattogram">চট্টগ্রাম</button><button type="button" data-loc="Sylhet">সিলেট</button><button type="button" data-loc="Khulna">খুলনা</button><button type="button" data-loc="Rajshahi">রাজশাহী</button></div>'+
+        '<div class="muslim-gps-info" id="muslimGpsInfo" hidden></div>'+
+        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">🌅 Sunrise: <b>06:26</b> <span class="ampm">AM</span> <span style="opacity:.7">সকাল</span></span><span class="muslim-sun-item">🌇 Sunset: <b>05:11</b> <span class="ampm pm">PM</span> <span style="opacity:.7">বিকাল</span></span></div>'+
+      '</div>'+
+      '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
+      '<div class="muslim-bar"><button type="button" id="muslimAlarmBtn">🔔 অ্যালার্ম <span id="muslimAlarmState">চালু</span></button><div class="muslim-bar-divider"></div><button type="button" id="muslimCalBtn">📅 ক্যালেন্ডার</button></div>'+
+      '<div class="muslim-cal" id="muslimCalendar" hidden></div>'+
+      '<h3 class="muslim-sec-title">ফিচার</h3>'+
+      '<div class="muslim-grid">'+
+        '<div class="muslim-feat" data-feat="dua"><span class="muslim-feat-ic" style="background:#DBEAFE">🤲</span><b>দোয়া</b><small>প্রতিদিনের দোয়া</small></div>'+
+        '<div class="muslim-feat" data-feat="nasihat"><span class="muslim-feat-ic" style="background:#FEF3C7">📖</span><b>নসিহত</b><small>উপদেশ ও শিক্ষা</small></div>'+
+        '<div class="muslim-feat" data-feat="zikir"><span class="muslim-feat-ic" style="background:#DCEFE7">📿</span><b>জিকির</b><small>তাসবিহ গুনুন</small></div>'+
+        '<div class="muslim-feat" data-feat="quran"><span class="muslim-feat-ic" style="background:#E0E7FF">📗</span><b>কুরআন</b><small>সূরা ফাতিহা</small></div>'+
+        '<div class="muslim-feat" data-feat="qibla"><span class="muslim-feat-ic" style="background:#FEF3C7">🧭</span><b>কিবলা</b><small>কম্পাস খুলতে ট্যাপ করো</small></div>'+
+        '<div class="muslim-feat" data-feat="tasbih"><span class="muslim-feat-ic" style="background:#FCE7F3">📿</span><b>তাসবিহ</b><small>কাউন্টার</small></div>'+
+        '<div class="muslim-feat" data-feat="hadith"><span class="muslim-feat-ic" style="background:#EDE9FE">📜</span><b>হাদিস</b><small>আজকের হাদিস</small></div>'+
+        '<div class="muslim-feat" data-feat="ramadan"><span class="muslim-feat-ic" style="background:#FEF3C7">🌙</span><b>রমজান</b><small>সেহরি • ইফতার • রোজার সময়সূচি</small></div>'+
+      '</div>'+
+      '<div id="muslimFeatPanel"></div>'+
+    '</div>';
+  }
+
+  function renderPrayers(){
+    var list = document.getElementById('muslimPrayerList');
+    if(!list) return;
+    var now = new Date();
+    var cur = getCurrent(now);
+    var pr = getPrayers(muslimSelectedDate);
+    var html='';
+    pr.forEach(function(p){
+      var isActive = (p.key===cur.p.key);
+      var dot = isActive?'✓':'';
+      html += '<div class="muslim-prayer-row'+(isActive?' active':'')+'"><span class="muslim-p-ic">'+p.icon+'</span><span><span class="muslim-p-name">'+p.name+'</span><br><span class="muslim-p-sub">'+p.en+'</span></span><span class="muslim-p-time">'+p.start+' - '+p.end+'</span><span class="muslim-p-dot">'+dot+'</span></div>';
+    });
+    list.innerHTML = html;
+  }
+  function tick(){
+    var now = new Date();
+    var cur = getCurrent(now);
+    var hero = document.getElementById('muslimHero');
+    var w = getWeather(cur.p.key);
+    if(hero){ hero.setAttribute('data-weather', w.w); }
+    var sun = document.getElementById('muslimHeroSun'); if(sun) sun.textContent = w.icon;
+    var pill = document.getElementById('muslimWeatherPill'); if(pill) pill.textContent = w.icon+' এখন '+cur.p.name+' চলছে • '+w.label+' • '+w.temp;
+    var nm = document.getElementById('muslimCurrentName'); if(nm) nm.textContent = cur.p.name;
+    var cd = document.getElementById('muslimCountdown');
+    if(cd){
+      var end = new Date(now); end.setHours(Math.floor(cur.endMin/60), cur.endMin%60, 0, 0);
+      if(cur.p.key==='isha' && cur.endMin===toMin('05:05') && now.getHours()>=18) end.setDate(end.getDate()+1);
+      if(end<now) end.setDate(end.getDate()+1);
+      cd.textContent = fmtCountdown(end-now);
+      var prog = document.getElementById('muslimArcProg');
+      if(prog){
+        var total = 120*60*1000;
+        var left = end-now;
+        var off = 345 - Math.max(0, Math.min(1, 1-left/total))*345;
+        prog.setAttribute('stroke-dashoffset', off);
+      }
+    }
+    renderPrayers();
+    // রমজান প্যানেল খোলা থাকলে সেহরি-ইফতার কাউন্টডাউন আপডেট
+    var sehriCd = document.getElementById('muslimSehriCd');
+    var iftarCd = document.getElementById('muslimIftarCd');
+    if(sehriCd || iftarCd){
+      var si = sehriIftarFor(muslimSelectedDate);
+      var nowMin = now.getHours()*60+now.getMinutes();
+      var toSehri = (si.sehriMin-nowMin+1440)%1440;
+      var toIftar = (si.iftarMin-nowMin+1440)%1440;
+      if(sehriCd) sehriCd.textContent = 'সেহরি হতে বাকি '+pad(Math.floor(toSehri/60))+':'+pad(toSehri%60)+':'+pad(59-now.getSeconds());
+      if(iftarCd) iftarCd.textContent = 'ইফতার হতে বাকি '+pad(Math.floor(toIftar/60))+':'+pad(toIftar%60)+':'+pad(59-now.getSeconds());
+    }
+    // অ্যালার্ম: ওয়াক্তের শুরুতে বাজবে (ডেমো: মিনিট মিললে)
+    if(muslimAlarmOn){
+      var pr2 = getPrayers(now);
+      for(var i=0;i<pr2.length;i++){
+        if(now.getHours()*60+now.getMinutes()===toMin(pr2[i].start) && now.getSeconds()<2){
+          try{ var ac=new (window.AudioContext||window.webkitAudioContext)(); var o=ac.createOscillator(); o.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.6); }catch(e){}
+        }
+      }
+    }
+  }
+  function renderCalendar(){
+    var cal = document.getElementById('muslimCalendar');
+    if(!cal) return;
+    var y = muslimSelectedDate.getFullYear(), m = muslimSelectedDate.getMonth();
+    var first = new Date(y,m,1), days = new Date(y,m+1,0).getDate();
+    var months=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    var h='<div class="muslim-cal-head"><span>'+months[m]+' '+y+'</span><span>শুক্রবার সবুজ</span></div><div class="muslim-cal-grid"><span>শনি</span><span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>বৃহ</span><span>শুক্র</span>';
+    for(var i=0;i<first.getDay();i++) h+='<span></span>';
+    // শনি থেকে শুরু করার জন্য সহজ রাখছি: 1 তারিখ থেকে
+    for(var d=1;d<=days;d++){
+      var dt=new Date(y,m,d);
+      var cls='muslim-cal-cell';
+      if(dt.toDateString()===new Date().toDateString()) cls+=' today';
+      if(dt.getDay()===5) cls+=' friday';
+      if(dt.toDateString()===muslimSelectedDate.toDateString()) cls+=' selected';
+      h+='<span class="'+cls+'" data-day="'+d+'">'+d+'</span>';
+    }
+    h+='</div><p class="muslim-note" style="margin-top:10px">তারিখে ক্লিক করলে সেই দিনের জুমা / যোহর আর সেহরি-ইফতার বদলে যাবে।</p>';
+    cal.innerHTML=h;
+    cal.querySelectorAll('[data-day]').forEach(function(el){
+      el.addEventListener('click', function(){
+        muslimSelectedDate=new Date(y,m,parseInt(el.getAttribute('data-day'),10));
+        renderCalendar(); renderPrayers(); tick();
+        var panel=document.getElementById('muslimFeatPanel');
+        if(panel && panel.querySelector('[data-ramadan-panel]')) openFeat('ramadan');
+      });
+    });
+  }
+  function openFeat(name){
+    var panel=document.getElementById('muslimFeatPanel');
+    if(!panel) return;
+    if(name==='qibla'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="muslim-compass-wrap"><div class="muslim-compass"><span class="m-dir n">N</span><span class="m-dir s">S</span><span class="m-dir e">E</span><span class="m-dir w">W</span><div class="muslim-needle" id="muslimNeedle"></div><div class="muslim-compass-center">🕋</div></div><b>Qibla 273°</b><span class="muslim-note">ঢাকা থেকে কাবা ~ 4,800 km</span><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0"><span id="muslimHeadingLabel">তোমার দিক: 0°</span><button class="btn primary" id="muslimCompassBtn" type="button">কম্পাস চালু করো</button><p class="muslim-note">তীরটা কাবার দিকে থাকলে তুমি কিবলামুখী</p></div></div>';
+      var range=panel.querySelector('#muslimHeadingRange');
+      var needle=panel.querySelector('#muslimNeedle');
+      var label=panel.querySelector('#muslimHeadingLabel');
+      function upd(){ var h=parseInt(range.value,10); muslimHeading=h; label.textContent='তোমার দিক: '+h+'°'; needle.style.transform='translate(-50%,-100%) rotate('+(273-h)+'deg)'; }
+      range.addEventListener('input', upd); upd();
+      var cb=panel.querySelector('#muslimCompassBtn');
+      cb.addEventListener('click', function(){
+        if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
+          DeviceOrientationEvent.requestPermission().then(function(r){ if(r==='granted'){ window.addEventListener('deviceorientation', function(e){ if(e.alpha!=null){ range.value=Math.round(e.alpha); upd(); } }); } }).catch(function(){});
+        } else if('DeviceOrientationEvent' in window){
+          window.addEventListener('deviceorientation', function(e){ if(e.alpha!=null){ range.value=Math.round(e.alpha); upd(); } });
+          alert('ফোনটা ঘুরিয়ে দেখো, কম্পাস ঘুরবে।');
+        } else { alert('এই ডিভাইসে কম্পাস সাপোর্ট নেই, স্লাইডার দিয়ে দেখো।'); }
+      });
+    } else if(name==='ramadan'){
+      var si=sehriIftarFor(muslimSelectedDate);
+      panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+si.sehri+' AM</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+si.iftar+' PM</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
+    } else if(name==='dua'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>দোয়া</b></div><div class="muslim-dua"><b>ঘুম থেকে উঠার দোয়া</b>আলহামদুলিল্লাহিল্লাযি আহইয়ানা বাদা মা আমাতানা ওয়া ইলাইহিন নুশুর।</div><div class="muslim-dua"><b>খাবার আগে দোয়া</b>বিসমিল্লাহি ওয়া আলা বারাকাতিল্লাহ।</div><div class="muslim-dua"><b>সফরের দোয়া</b>সুবহানাল্লাযি সাখখারা লানা হাযা ওয়া মা কুন্না লাহু মুকরিনিন।</div></div>';
+    } else if(name==='nasihat'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>নসিহত</b></div><div class="muslim-dua"><b>১. নামাজ</b>নামাজকে কখনো দেরি করো না, নামাজই সফলতার চাবি।</div><div class="muslim-dua"><b>২. মা-বাবা</b>মা-বাবার সাথে ভালো ব্যবহার করো, এটাই জান্নাতের দরজা।</div><div class="muslim-dua"><b>৩. সত্য কথা</b>সবসময় সত্য বলো, মিথ্যা সব খারাপের শুরু।</div></div>';
+    } else if(name==='zikir' || name==='tasbih'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>'+(name==='zikir'?'জিকির':'তাসবিহ')+'</b></div><p class="muslim-note">সুবহানাল্লাহ • আলহামদুলিল্লাহ • আল্লাহু আকবর</p><div class="muslim-tasbih-count" id="muslimTasbihCount">'+muslimTasbih+'</div><button class="muslim-tasbih-btn" id="muslimTasbihBtn" type="button">+ ১</button><p class="muslim-note" style="margin-top:10px"><button class="btn" id="muslimTasbihReset" type="button">রিসেট</button></p></div>';
+      panel.querySelector('#muslimTasbihBtn').addEventListener('click', function(){ muslimTasbih++; panel.querySelector('#muslimTasbihCount').textContent=muslimTasbih; });
+      panel.querySelector('#muslimTasbihReset').addEventListener('click', function(){ muslimTasbih=0; panel.querySelector('#muslimTasbihCount').textContent='0'; });
+    } else if(name==='quran'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কুরআন — সূরা ফাতিহা</b></div><p>বিসমিল্লাহির রাহমানির রাহিম<br>আলহামদুলিল্লাহি রাব্বিল আলামিন<br>আর রাহমানির রাহিম<br>মালিকি ইয়াওমিদ্দিন<br>ইয়্যাকা নাবুদু ওয়া ইয়্যাকা নাস্তাঈন<br>ইহদিনাস সিরাতাল মুস্তাকিম<br>সিরাতাল্লাযিনা আনআমতা আলাইহিম গাইরিল মাগদুবি আলাইহিম ওয়ালাদ্দল্লিন। আমিন।</p></div>';
+    } else if(name==='hadith'){
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>হাদিস</b></div><div class="muslim-dua"><b>আজকের হাদিস</b>“তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং শেখায়।” — বুখারি</div><div class="muslim-dua"><b>আরেকটি হাদিস</b>“পরিষ্কার-পরিচ্ছন্নতা ঈমানের অঙ্গ।” — মুসলিম</div></div>';
+    }
+    var back=panel.querySelector('#muslimBack');
+    if(back) back.addEventListener('click', function(){ panel.innerHTML=''; panel.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+    panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function initMuslim(){
+    var locBtn=document.getElementById('muslimLocBtn');
+    var locMenu=document.getElementById('muslimLocMenu');
+    if(locBtn && locMenu){
+      locBtn.addEventListener('click', function(){ locMenu.hidden=!locMenu.hidden; });
+      locMenu.querySelectorAll('[data-loc]').forEach(function(b){
+        b.addEventListener('click', function(){
+          muslimLocName=b.getAttribute('data-loc');
+          document.getElementById('muslimLocName').textContent=muslimLocName;
+          locMenu.querySelectorAll('button').forEach(function(x){ x.classList.remove('active'); });
+          b.classList.add('active'); locMenu.hidden=true;
+          document.getElementById('muslimGpsInfo').hidden=true;
+        });
+      });
+    }
+    var gpsBtn=document.getElementById('muslimGpsBtn');
+    if(gpsBtn){
+      gpsBtn.addEventListener('click', function(){
+        var info=document.getElementById('muslimGpsInfo');
+        if(!('geolocation' in navigator)){ if(info){ info.hidden=false; info.textContent='GPS পাওয়া যায়নি, ঢাকা দেখানো হচ্ছে'; } return; }
+        if(info){ info.hidden=false; info.textContent='GPS নেওয়া হচ্ছে...'; }
+        navigator.geolocation.getCurrentPosition(function(pos){
+          muslimLocLatLng='Lat: '+pos.coords.latitude.toFixed(2)+', Lng: '+pos.coords.longitude.toFixed(2);
+          muslimLocName='আপনার লোকেশন';
+          var nm=document.getElementById('muslimLocName'); if(nm) nm.textContent=muslimLocName;
+          if(info){ info.textContent=muslimLocLatLng+' • GPS থেকে পাওয়া'; }
+        }, function(){
+          if(info) info.textContent='GPS পাওয়া যায়নি, ঢাকা দেখানো হচ্ছে';
+        }, {timeout:8000});
+      });
+    }
+    var alarmBtn=document.getElementById('muslimAlarmBtn');
+    if(alarmBtn){
+      alarmBtn.addEventListener('click', function(){
+        muslimAlarmOn=!muslimAlarmOn;
+        var st=document.getElementById('muslimAlarmState'); if(st) st.textContent=muslimAlarmOn?'চালু':'বন্ধ';
+        if(muslimAlarmOn){
+          try{ var ac=new (window.AudioContext||window.webkitAudioContext)(); var o=ac.createOscillator(); o.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.5); }catch(e){}
+          alert('অ্যালার্ম চালু — ওয়াক্ত হলে বাজবে।');
+        }
+      });
+    }
+    var calBtn=document.getElementById('muslimCalBtn');
+    if(calBtn){
+      calBtn.addEventListener('click', function(){
+        var cal=document.getElementById('muslimCalendar');
+        if(cal){ cal.hidden=!cal.hidden; if(!cal.hidden) renderCalendar(); }
+      });
+    }
+    document.querySelectorAll('[data-feat]').forEach(function(el){
+      el.addEventListener('click', function(){ openFeat(el.getAttribute('data-feat')); });
+    });
+    var dateEl=document.getElementById('muslimDate'); if(dateEl) dateEl.textContent=bnDate(new Date());
+    if(muslimTimer) clearInterval(muslimTimer);
+    tick();
+    muslimTimer=setInterval(tick, 1000);
+  }
+  function renderMuslimView(){
+    var app=document.getElementById('app');
+    if(!app) return;
+    app.innerHTML=muslimHTML();
+    initMuslim();
+  }
+  function createMuslimTab(){
+    var b=document.createElement('a');
+    b.className='tab'; b.href='#muslim';
+    b.setAttribute('data-a','nav'); b.setAttribute('data-v','muslim'); b.setAttribute('aria-label','Muslim');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17.5 3.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></svg><span>Muslim</span>';
+    b.addEventListener('click', function(e){
+      if(e){ e.preventDefault(); e.stopPropagation(); }
+      var nav=document.getElementById('nav');
+      if(nav){ nav.querySelectorAll('.tab').forEach(function(el){ el.removeAttribute('aria-current'); }); }
+      b.setAttribute('aria-current','page');
+      setTimeout(renderMuslimView, 60);
+    });
+    return b;
+  }
+  function ensureMuslimTab(){
+    var nav=document.getElementById('nav');
+    if(!nav) return;
+    if(nav.querySelector('[data-v="muslim"]')) return;
+    var tab=createMuslimTab();
+    if(nav.children.length>=2){ nav.insertBefore(tab, nav.children[2]); }
+    else { nav.appendChild(tab); }
+  }
+  
+  // Muslim ক্লিক ফিক্স: static <a> হোক বা JS-এ বানানো <a> হোক — app.js-এর আগে ধরে Muslim ভিউ দেখাবে
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-v="muslim"]') : null;
+    if(!el) return;
+    e.preventDefault(); e.stopPropagation();
+    var nav=document.getElementById('nav');
+    if(nav){ nav.querySelectorAll('.tab').forEach(function(x){ x.removeAttribute('aria-current'); }); }
+    el.setAttribute('aria-current','page');
+    renderMuslimView();
+    setTimeout(renderMuslimView, 90);
+  }, true);
+  document.addEventListener('DOMContentLoaded', ensureMuslimTab);
+  var navEl=document.getElementById('nav');
+  if(navEl && 'MutationObserver' in window){ new MutationObserver(ensureMuslimTab).observe(navEl, {childList:true}); }
+  ensureMuslimTab();
+})();
