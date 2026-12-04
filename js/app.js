@@ -677,6 +677,10 @@ function alsCsv(){
   alsDownload(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'alokito-somaj-abedon-'+todayStr()+'.csv');
   toast('ফাইল ডাউনলোড হয়েছে ('+list.length+'টি আবেদন)।');
 }
+/* আবেদন কপিতে তথ্যের পাশে পাসপোর্ট সাইজ ছবির ঘর */
+function ppWrap(kvHtml){
+  return '<div class="info-row">'+kvHtml+'<div class="pp-box"><div>পাসপোর্ট সাইজ<br>ছবি<small>(এখানে লাগান)</small></div></div></div>';
+}
 function showAlsCopy(id){
   var a=alsFind(id);if(!a)return;
   var rp=document.getElementById('receipt-print');if(!rp)return;
@@ -686,7 +690,7 @@ function showAlsCopy(id){
   var kv='<dl class="kv">'+alsRows(a).map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+(r[0]==='আবেদন নম্বর'?'<b>'+esc(r[1])+'</b>':esc(r[1]))+'</dd>';}).join('')+'</dl>';
   var badge=st==='approved'?'<p style="margin:12px 0 0;padding:8px 12px;background:#e8f3ee;color:#0f5c45;border-radius:8px;text-align:center"><b>✓ আবেদনটি অনুমোদিত হয়েছে</b></p>':st==='rejected'?'<p style="margin:12px 0 0;padding:8px 12px;background:#fee2e2;color:#991b1b;border-radius:8px;text-align:center"><b>আবেদনটি বাতিল হয়েছে</b></p>':'';
   rp.innerHTML='<div class="receipt"><div class="rhead"><img src="'+LOGO+'" alt=""><div><h2 style="margin:0">আল হাসানা ফাউন্ডেশন</h2><div class="rmeta" style="margin:0">আলোকিত সমাজ - প্রতিযোগিতার আবেদন</div></div></div>'
-    +'<div class="rtitle">আবেদন কপি</div>'+kv+badge
+    +'<div class="rtitle">আবেদন কপি</div>'+ppWrap(kv)+badge
     +'<div class="signs"><div><div class="line">আবেদনকারী / অভিভাবকের স্বাক্ষর</div></div><div><div class="line">কমিটির স্বাক্ষর ও সিল</div></div></div>'
     +'<div class="keep">এই কপিটি সংরক্ষণ করুন।</div>'
     +'<div class="actions noprint cprow" style="margin-top:14px"><button class="btn primary" data-a="als-img" data-id="'+esc(alsKey(a))+'">ছবি সেভ</button><button class="btn" data-a="printReceipt">PDF / প্রিন্ট</button><button class="btn" data-a="closeReceipt">বন্ধ করুন</button></div>'
@@ -1548,7 +1552,7 @@ function showAppCopy(appId,kind){
     '<dt>অবস্থা</dt><dd>'+STATUS[a.status][0]+'</dd>'+(l?'<dt>ঋণ প্রদানের তারিখ</dt><dd>'+fmtDate(l.disbursed)+'</dd>':'')+'</dl>';
   }
   rp.innerHTML='<div class="receipt"><div class="rhead"><img src="'+LOGO+'" alt=""><div><h2 style="margin:0">আল হাসানা ফাউন্ডেশন</h2><div class="rmeta" style="margin:0">'+(isSch?'শিক্ষা বৃত্তি - এককালীন দান':'কর্জে হাসানা - সুদবিহীন ঋণ')+'</div></div></div>'+
-    '<div class="rtitle">'+title+'</div>'+dlHtml+sched+
+    '<div class="rtitle">'+title+'</div>'+ppWrap(dlHtml)+sched+
     '<div class="signs"><div>'+(a.sig?'<img src="'+a.sig+'" alt="">':'')+'<div class="line">আবেদনকারীর স্বাক্ষর</div></div><div><div class="line">কমিটির স্বাক্ষর</div></div></div>'+
     '<div class="keep">এই কপিটি সংরক্ষণ করুন।</div>'+
     '<div class="actions noprint cprow" style="margin-top:14px"><button class="btn primary" data-a="imgcopy" data-id="'+a.id+'" data-v="'+(l?'final':'pre')+'">ছবি সেভ</button><button class="btn" data-a="printReceipt">PDF / প্রিন্ট</button><button class="btn" data-a="closeReceipt">বন্ধ করুন</button></div>'+
