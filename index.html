@@ -85,14 +85,12 @@ img,svg,video{max-width:100%;height:auto}
 .mem-upload-label:hover{border-color:var(--accent);background:var(--accent-soft)}
 .mem-row-photo{flex:none}
 .mem-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-nav.tabs{grid-template-columns:repeat(5,1fr)!important}
 .tab.nav-bell{position:relative;background:none;border:0;font:inherit;cursor:pointer}
 .tab-ic{position:relative;display:grid;place-items:center;line-height:0}
 .tab-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab-ic .badge{position:absolute;top:-7px;right:-11px;min-width:18px;height:18px;padding:0 4px;line-height:18px}
 .tab.nav-bell[aria-expanded="true"]{color:var(--accent);font-weight:700}
 @media (min-width:720px){
-  nav.tabs{grid-template-columns:repeat(5,auto)!important}
   .npanel{top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto;left:auto;right:16px;width:min(380px,calc(100% - 32px));max-height:min(70vh,520px)}
   .tab.nav-bell{flex-direction:row!important;gap:8px!important;font-size:.92rem!important;padding:10px 14px!important}
 }
@@ -201,7 +199,7 @@ header.top{background:var(--surface);border-bottom:1px solid var(--line)}
 .gate-badge .logo{width:50px;height:50px;border:0;box-shadow:0 1px 8px rgba(0,0,0,.35)}
 .brand b{display:block;font-family:var(--f-display);font-size:1.05rem;line-height:1.2}
 .brand span{font-size:.8rem;color:var(--muted)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;color:var(--muted);text-decoration:none;font-size:.68rem;font-weight:500;border-radius:8px;min-width:0}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab{color:var(--muted)}
@@ -307,7 +305,7 @@ details.card[open] summary{margin-bottom:12px}
 .authbox{max-width:360px;margin:20px auto}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:.92rem;z-index:40;max-width:calc(100% - 32px);text-align:center}
 @media (min-width:720px){
-  nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(6,auto);justify-content:center;gap:4px}
+  nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,auto);justify-content:center;gap:4px}
   .tab{flex-direction:row;gap:8px;font-size:.92rem;padding:10px 14px}
   main{padding-bottom:48px}
   #toast{bottom:32px}
@@ -629,86 +627,22 @@ table.t tr.hl td{background:var(--sgs);font-weight:700;font-size:14.5px;color:va
 @media (prefers-reduced-motion:reduce){
   .mp{animation:none}
 }
-header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+/* ---- হেডার: লোগো, নাম, ফাঁকা জায়গা (সব সাইজ এক জায়গায়) ---- */
+header.top .wrap{display:flex;align-items:center;gap:6px;padding-block:10px}
 header.top .logo{width:46px;height:46px;padding:5px}
-header.top .theme-switch{padding:0}
-header.top .ts-knob{width:26px;height:26px;top:2px;left:2px}
-header.top .theme-switch[aria-checked="true"] .ts-knob{left:30px}
-header.top .dots-btn{width:40px;height:40px}
-header.top .dots-ic i{width:5px;height:5px}
+header.top .brand b{line-height:1.25;font-size:1rem}
+header.top .brand span{line-height:1.35;font-size:.74rem}
 @media (max-width:560px){
-  header.top .wrap{gap:10px;padding-block:8px}
+  header.top .wrap{padding-block:8px}
   header.top .logo{width:40px;height:40px;padding:4px}
-  header.top .brand b{font-size:1rem}
-  header.top .brand span{font-size:.74rem}
-  header.top .ts-track{width:52px;height:30px;padding:0 7px}
-  header.top .ts-icon{font-size:12px}
-  header.top .ts-knob{width:24px;height:24px}
-  header.top .theme-switch[aria-checked="true"] .ts-knob{left:26px}
-  header.top .dots-btn{width:36px;height:36px}
+  header.top .brand b{font-size:.9rem}
+  header.top .brand span{font-size:.68rem}
 }
 @media (min-width:900px){
   header.top .wrap{padding-block:12px}
   header.top .logo{width:50px;height:50px}
-  header.top .brand b{font-size:1.25rem}
-  header.top .brand span{font-size:.88rem}
-  header.top .ts-track{width:62px;height:34px}
-  header.top .ts-knob{width:28px;height:28px}
-  header.top .theme-switch[aria-checked="true"] .ts-knob{left:32px}
-  header.top .dots-btn{width:44px;height:44px}
-}
-header.top .brand b{line-height:1.25;font-size:1rem}
-header.top .brand span{line-height:1.35;font-size:.74rem}
-header.top .ts-knob{width:22px;height:22px}
-header.top .theme-switch[aria-checked="true"] .ts-knob{left:24px}
-@media (max-width:560px){
-  header.top .brand b{font-size:.9rem}
-  header.top .brand span{font-size:.68rem}
-  header.top .ts-track{width:44px;height:26px;padding:0 5px}
-  header.top .ts-icon{font-size:10px}
-  header.top .ts-knob{width:20px;height:20px}
-  header.top .theme-switch[aria-checked="true"] .ts-knob{left:22px}
-}
-@media (min-width:900px){
   header.top .brand b{font-size:1.1rem}
   header.top .brand span{font-size:.8rem}
-  header.top .ts-track{width:52px;height:30px}
-  header.top .ts-knob{width:24px;height:24px}
-  header.top .theme-switch[aria-checked="true"] .ts-knob{left:26px}
-}
-header.top .ts-knob{display:none}
-header.top .theme-switch[aria-checked="true"] .ts-icon.sun{opacity:.35;transform:scale(.9)}
-header.top .theme-switch[aria-checked="true"] .ts-icon.moon{opacity:1;transform:scale(1.1);color:#fde68a}
-@media (max-width:560px){
-  header.top .ts-icon{font-size:14px}
-}
-@media (min-width:900px){
-  header.top .ts-icon{font-size:17px}
-}
-header.top .ts-track{width:54px;height:30px;padding:0 3px;justify-content:space-between;gap:0}
-header.top .ts-icon{transition:opacity .25s ease,transform .25s ease;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid transparent;font-size:14px;line-height:1;transform:none!important}
-header.top .ts-icon.sun{transform:scale(1.1);color:#f59e0b;opacity:1;border-color:#f59e0b;background:rgba(245,158,11,.14)}
-header.top .ts-icon.moon{transform:scale(.9);opacity:.45;border-color:transparent;background:transparent}
-header.top .theme-switch[aria-checked="true"] .ts-icon.sun{opacity:.45;border-color:transparent;background:transparent}
-header.top .theme-switch[aria-checked="true"] .ts-icon.moon{opacity:1;border-color:#fde68a;background:rgba(253,230,138,.14)}
-@media (hover:hover) and (pointer:fine){
-  header.top .theme-switch:hover .ts-track{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  header.top .theme-switch[aria-checked="false"]:hover .ts-icon.moon, header.top .theme-switch[aria-checked="true"]:hover .ts-icon.sun{opacity:.9;border-color:var(--accent);transform:scale(1.1)!important}
-}
-@media (max-width:560px){
-  header.top .ts-track{width:50px;height:28px}
-  header.top .ts-icon{width:22px;height:22px;font-size:12px}
-}
-@media (min-width:900px){
-  header.top .ts-track{width:58px;height:32px}
-  header.top .ts-icon{width:26px;height:26px;font-size:15px}
-}
-@media (hover:hover) and (pointer:fine){
-  header.top .theme-switch[aria-checked="false"]:hover .ts-track{border-color:var(--line);box-shadow:none}
-  header.top .theme-switch[aria-checked="true"]:hover .ts-track{border-color:#1e293b;box-shadow:none}
-  header.top .theme-switch[aria-checked="false"]:hover .ts-icon.moon, header.top .theme-switch[aria-checked="true"]:hover .ts-icon.sun{opacity:1;border-color:transparent;transform:none!important}
-  header.top .theme-switch[aria-checked="false"]:hover .ts-icon.moon{color:#4f46e5}
-  header.top .theme-switch[aria-checked="true"]:hover .ts-icon.sun{color:#f59e0b}
 }
 .donate-hero{max-width:720px;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,var(--accent-soft) 0%,var(--surface) 45%,var(--gold-soft) 100%);background-size:220% 220%;animation:donateBgShift 10s ease-in-out infinite alternate}
 .donate-hero::before{content:"";position:absolute;width:220px;height:220px;top:-70px;right:-50px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);filter:blur(28px);opacity:.55;z-index:0;pointer-events:none;animation:donateFloat1 9s ease-in-out infinite alternate}
@@ -866,22 +800,17 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap">
 <style>
-/* ---- হেডার: এক বাটনের থিম টগল + নোটিফিকেশন বেল ---- */
+/* ---- হেডার: থিম বাটন, নোটিফিকেশন বেল, মেনু বাটন ---- */
 header.top .theme-btn{margin-left:auto}
-header.top .theme-btn svg,header.top .bell-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header.top .theme-btn svg,header.top .bell-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header.top .theme-btn .i-sun{display:none}
+header.top .theme-btn .i-moon{color:#4f46e5}
 :root[data-theme="dark"] header.top .theme-btn .i-sun{display:block;color:#fde68a}
 :root[data-theme="dark"] header.top .theme-btn .i-moon{display:none}
-header.top .theme-btn .i-moon{color:#4f46e5}
-header.top .bell-btn #bbadge{top:-4px;right:-4px;transform:none;border:2px solid var(--surface);box-sizing:content-box}
-header.top .wrap{gap:8px}
-/* হেডারের বাটন ছোট */
+header.top .bell-btn #bbadge{top:-5px;right:-5px;transform:none;min-width:16px;height:16px;padding:0 4px;line-height:16px;font-size:.66rem;border:2px solid var(--surface);box-sizing:content-box}
 header.top .dots-btn{width:34px;height:34px}
-header.top .theme-btn svg,header.top .bell-btn svg{width:17px;height:17px}
 header.top .dots-ic{gap:3px}
 header.top .dots-ic i{width:4px;height:4px}
-header.top .bell-btn #bbadge{min-width:16px;height:16px;padding:0 4px;line-height:16px;font-size:.66rem;top:-5px;right:-5px}
-header.top .wrap{gap:6px}
 </style>
 
 <!-- Gate: Login / Access -->
