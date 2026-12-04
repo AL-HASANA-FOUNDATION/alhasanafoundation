@@ -1,7 +1,8 @@
-/* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 (v7: cache refreshed for new role rules) */
+/* Al Hasana Foundation - PWA Service Worker + FCM Push - Step 2 (v11: js/css/json network-first, jate update sathe sathe dekha jay) */
 
-// ===== PWA Cache - ager motoi =====
-const CACHE = 'alhasana-v10';
+// ===== PWA Cache =====
+// app.js / index.html update korle ar ei nam bodlate hobe na (network-first). Shudhu icon/chobi bodlale nam bodlao.
+const CACHE = 'alhasana-v11';
 const CORE = [
   './',
   './index.html',
@@ -71,6 +72,19 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Network theke ene cache e rakhe; network na paile cache theke dey
+function networkFirst(req, fallbackKey) {
+  return fetch(req).then((res) => {
+    if (res && res.status === 200) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(fallbackKey || req, copy));
+    }
+    return res;
+  }).catch(() =>
+    caches.match(fallbackKey || req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html'))
+  );
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -80,17 +94,17 @@ self.addEventListener('fetch', (e) => {
 
   // Page navigation - age network, na paile cache
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
-        return res;
-      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./index.html')))
-    );
+    e.respondWith(networkFirst(req, './index.html'));
     return;
   }
 
-  // Icon / manifest / static - age cache, na thakle network
+  // app.js, css, json - age network (notun update sathe sathe), na paile cache (offline)
+  if (/\.(js|css|json)$/i.test(url.pathname)) {
+    e.respondWith(networkFirst(req));
+    return;
+  }
+
+  // Icon / chobi / font - age cache, na thakle network
   e.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
