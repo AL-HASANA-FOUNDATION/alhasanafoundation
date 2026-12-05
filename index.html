@@ -877,6 +877,72 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 .muslim-cal-cell.friday{color:#0B6B3A;font-weight:700}
 .muslim-cal-cell.selected{outline:2px solid var(--accent)}
 .muslim-cal-cell:hover{background:var(--surface2)}
+/* ===== New Calendar - inside Muslim Calendar button ===== */
+.ncal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.ncal-top b{font-size:1.15rem;font-weight:800;display:block}
+.ncal-top span{font-size:.85rem;color:var(--muted)}
+.ncal-calbtn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0B6B3A;color:#fff;display:grid;place-items:center;cursor:pointer}
+.ncal-calbtn svg{width:26px;height:26px}
+.ncal-pinned-label{font-weight:800;font-size:1rem;margin:8px 0}
+.ncal-card{background:#151B1A;color:#E6EFEA;border:1px solid #232D2B;border-radius:16px;padding:0;overflow:hidden;margin-bottom:12px;cursor:pointer}
+.ncal-card.is-today{border-color:#0B6B3A;box-shadow:0 0 0 1px #0B6B3A}
+.ncal-card.is-friday{border-color:#1E3A2A}
+.ncal-card.flash{outline:3px solid #0B6B3A}
+.ncal-head{background:#0B6B3A;color:#fff;padding:14px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ncal-title{font-weight:800;font-size:1.05rem;line-height:1.3}
+.ncal-sub{font-size:.85rem;opacity:.92;margin-top:3px}
+.ncal-badges{display:flex;gap:6px;margin-top:6px}
+.ncal-juma,.ncal-today{font-size:.75rem;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.22)}
+.ncal-share{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px;cursor:pointer}
+.ncal-pray5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}
+.ncal-pbox{background:#1C1C1C;border:1px solid #2A3432;border-radius:12px;padding:10px 6px;text-align:center}
+.ncal-pbox span{display:block;font-size:.78rem;color:#A9BCB3}
+.ncal-pbox b{display:block;font-size:.95rem;margin-top:4px;font-variant-numeric:tabular-nums}
+.ncal-pbox.hl{background:#0B6B3A;color:#fff;border-color:#0B6B3A}
+.ncal-pbox.hl span{color:#DCEFE7}
+@media(max-width:480px){.ncal-pray5{gap:6px;padding:10px 8px}.ncal-pbox{padding:8px 4px}.ncal-pbox b{font-size:.85rem}}
+.ncal-sec-title{display:flex;justify-content:space-between;padding:0 12px;margin:4px 0 8px;font-size:.92rem}
+.ncal-sec-title.big{padding:0;margin:14px 0 10px;font-size:1.05rem;color:var(--ink)}
+.ncal-sec-title span{color:#8EA29A;font-weight:600}
+.ncal-range{padding:0 12px 10px;display:flex;flex-direction:column;gap:6px}
+.ncal-range-row{display:flex;justify-content:space-between;background:#1C1C1C;border:1px solid #2A3432;border-radius:10px;padding:9px 10px;font-size:.88rem}
+.ncal-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 10px}
+.ncal-mini{background:#1C1C1C;border:1px solid #2A3432;border-radius:12px;padding:10px 6px;text-align:center}
+.ncal-mini span{display:block;font-size:.75rem;color:#A9BCB3}
+.ncal-mini b{display:block;margin-top:4px;font-size:.92rem}
+.ncal-mini.hl{background:#0B6B3A;color:#fff;border-color:#0B6B3A}
+.ncal-mini.hl span{color:#DCEFE7}
+@media(max-width:480px){.ncal-grid4{grid-template-columns:repeat(2,1fr)}}
+.ncal-pro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 14px}
+.ncal-pro-box{background:#3A1F1A;border:1px solid #4A2A22;border-radius:12px;padding:10px 8px;text-align:center}
+.ncal-pro-box span{display:block;font-size:.75rem;color:#E8B4A8}
+.ncal-pro-box b{display:block;font-size:.82rem;margin-top:4px}
+@media(max-width:480px){.ncal-pro{grid-template-columns:1fr}}
+.ncal-sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.ncal-sheet-box,.ncal-picker-box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(520px,100%);max-height:88vh;overflow:auto;color:var(--ink)}
+.ncal-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ncal-sheet-head b{font-size:1.05rem}
+.ncal-sheet-head button{border:1px solid var(--line);background:var(--surface2);border-radius:50%;width:32px;height:32px;cursor:pointer;font:inherit}
+.ncal-share-text{font-size:.9rem;line-height:1.6;background:var(--surface2);padding:12px;border-radius:12px}
+.ncal-share-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ncal-share-btns a,.ncal-share-btns button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.ncal-share-btns a:first-child{background:#25D366;color:#fff;border-color:#25D366}
+.ncal-picker-selects{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ncal-picker-selects label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px}
+.ncal-select-btn{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.ncal-drop{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:180px;overflow:auto;background:var(--surface)}
+.ncal-drop button{display:block;width:100%;padding:10px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ncal-drop button.active{background:var(--accent-soft);font-weight:800}
+.ncal-mini-head,.ncal-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.ncal-mini-head{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.ncal-mini-cell{padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font:inherit;cursor:pointer}
+.ncal-mini-cell.today{background:#0B6B3A;color:#fff;border-color:#0B6B3A;font-weight:800}
+.ncal-mini-cell.friday{color:#0B6B3A;font-weight:700}
+.ncal-picker-foot{display:flex;gap:8px;margin-top:12px}
+.ncal-picker-foot button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font:inherit;font-weight:700;cursor:pointer}
+.ncal-picker-foot button:last-child{background:#0B6B3A;color:#fff;border-color:#0B6B3A}
+:root[data-theme="light"] .ncal-card{background:#151B1A;color:#E6EFEA}
+
 .muslim-sec-title{font-size:1.15rem;font-weight:800;margin:6px 0 0}
 .muslim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:560px){.muslim-grid{grid-template-columns:repeat(3,1fr)}}
