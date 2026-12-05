@@ -2687,15 +2687,14 @@ if ('serviceWorker' in navigator) {
       '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
       '<h3 class="muslim-sec-title">ফিচার</h3>'+
       '<div class="muslim-grid">'+
-        '<div class="muslim-feat" data-feat="calendar"><span class="muslim-feat-ic" style="background:#DCEFE7">📅</span><b>ক্যালেন্ডার</b><small>নামাজের মাসিক সময়সূচি</small></div>'+
-        '<div class="muslim-feat" data-feat="dua"><span class="muslim-feat-ic" style="background:#DBEAFE">🤲</span><b>দোয়া</b><small>প্রতিদিনের দোয়া</small></div>'+
-        '<div class="muslim-feat" data-feat="nasihat"><span class="muslim-feat-ic" style="background:#FEF3C7">📖</span><b>নসিহত</b><small>উপদেশ ও শিক্ষা</small></div>'+
-        '<div class="muslim-feat" data-feat="zikir"><span class="muslim-feat-ic" style="background:#DCEFE7">📿</span><b>জিকির</b><small>তাসবিহ গুনুন</small></div>'+
         '<div class="muslim-feat" data-feat="quran"><span class="muslim-feat-ic" style="background:#E0E7FF">📗</span><b>কুরআন</b><small>সূরা ফাতিহা</small></div>'+
-        '<div class="muslim-feat" data-feat="qibla"><span class="muslim-feat-ic" style="background:#FEF3C7">🧭</span><b>কিবলা</b><small>কম্পাস খুলতে ট্যাপ করো</small></div>'+
-        '<div class="muslim-feat" data-feat="tasbih"><span class="muslim-feat-ic" style="background:#FCE7F3">📿</span><b>তাসবিহ</b><small>কাউন্টার</small></div>'+
+        '<div class="muslim-feat" data-feat="dua"><span class="muslim-feat-ic" style="background:#DBEAFE">🤲</span><b>দোয়া</b><small>প্রতিদিনের দোয়া</small></div>'+
         '<div class="muslim-feat" data-feat="hadith"><span class="muslim-feat-ic" style="background:#EDE9FE">📜</span><b>হাদিস</b><small>আজকের হাদিস</small></div>'+
+        '<div class="muslim-feat" data-feat="zikir"><span class="muslim-feat-ic" style="background:#DCEFE7">📿</span><b>জিকির</b><small>তাসবিহ গুনুন</small></div>'+
+        '<div class="muslim-feat" data-feat="nasihat"><span class="muslim-feat-ic" style="background:#FEF3C7">📖</span><b>নসিহত</b><small>উপদেশ ও শিক্ষা</small></div>'+
         '<div class="muslim-feat" data-feat="ramadan"><span class="muslim-feat-ic" style="background:#FEF3C7">🌙</span><b>রমজান</b><small>সেহরি • ইফতার • রোজার সময়সূচি</small></div>'+
+        '<div class="muslim-feat" data-feat="qibla"><span class="muslim-feat-ic" style="background:#FEF3C7">🧭</span><b>কিবলা</b><small>কম্পাস খুলতে ট্যাপ করো</small></div>'+
+        '<div class="muslim-feat" data-feat="calendar"><span class="muslim-feat-ic" style="background:#DCEFE7">📅</span><b>ক্যালেন্ডার</b><small>নামাজের মাসিক সময়সূচি</small></div>'+
       '</div>'+
       '<div id="muslimFeatPanel"></div>'+
     '</div>';
