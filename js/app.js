@@ -2666,6 +2666,20 @@ if ('serviceWorker' in navigator) {
   var muslimHeading = 0;
 
   function pad(n){ return (n<10?'0':'')+n; }
+  // দেখানোর জন্য ১২ ঘণ্টা: '15:36' -> {t:'3:36', ap:'PM'} (ভেতরের হিসাব ২৪ ঘণ্টাতেই থাকে)
+  function to12(s){ var a=s.split(':'), h=parseInt(a[0],10)%24; return {t:((h%12)||12)+':'+a[1], ap:(h<12?'AM':'PM')}; }
+  function fmt12(s){ var x=to12(s); return x.t+' '+x.ap; }
+  // ৫ ওয়াক্তের আইকন (নিজস্ব SVG, রঙ = লেখার রঙ; .acc অংশ হালকা)
+  var PRAYER_ICONS={
+    fajr:'<path d="M6.5 16a5.5 5.5 0 0 1 11 0z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 6.5v2M5.3 9.3l1.4 1.4M18.7 9.3l-1.4 1.4M2.5 16h2M19.5 16h2"/><path d="M2.5 19.5h19"/></g>',
+    dhuhr:'<circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g>',
+    asr:'<circle cx="12" cy="11" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v1.4M4 11h1.4M18.6 11h1.4M6.4 5.4l1 1M17.6 5.4l-1 1"/></g><path class="acc" d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    maghrib:'<circle class="acc" cx="9" cy="9" r="4" fill="currentColor"/><g class="acc" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 2.3v1.2M2.3 9h1.2M4.3 4.3l.9.9M13.7 4.3l-.9.9"/></g><path d="M7.5 20.5h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 7.4 14 3.25 3.25 0 0 0 7.5 20.5z" fill="currentColor"/>',
+    isha:'<path d="M15.5 3.2A8.3 8.3 0 1 0 20.8 15 6.6 6.6 0 0 1 15.5 3.2z" fill="currentColor"/><path class="acc" d="M19 4.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/><path class="acc" d="M10.5 21h7.2a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.05 2.05 0 0 0-.4 4.1z" fill="currentColor"/>'
+  };
+  PRAYER_ICONS.juma=PRAYER_ICONS.dhuhr; // জুমা যোহরের জায়গায়, তাই একই আইকন
+  function prayerIcon(key){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(PRAYER_ICONS[key]||PRAYER_ICONS.dhuhr)+'</svg>'; }
+  function range12(s,e){ var a=to12(s), b=to12(e); return a.ap===b.ap ? a.t+' - '+b.t+' '+b.ap : a.t+' '+a.ap+' - '+b.t+' '+b.ap; }
   function toMin(s){ var a=s.split(':'); return parseInt(a[0],10)*60+parseInt(a[1],10); }
   function fmtCountdown(ms){
     if(ms<0) ms=0;
@@ -2770,7 +2784,7 @@ if ('serviceWorker' in navigator) {
     pr.forEach(function(p){
       var isActive = (p.key===cur.p.key);
       var dot = isActive?'✓':'';
-      html += '<div class="muslim-prayer-row'+(isActive?' active':'')+'"><span class="muslim-p-ic">'+p.icon+'</span><span><span class="muslim-p-name">'+p.name+'</span><br><span class="muslim-p-sub">'+p.en+'</span></span><span class="muslim-p-time">'+p.start+' - '+p.end+'</span><span class="muslim-p-dot">'+dot+'</span></div>';
+      html += '<div class="muslim-prayer-row'+(isActive?' active':'')+'"><span class="muslim-p-ic">'+prayerIcon(p.key)+'</span><span><span class="muslim-p-name">'+p.name+'</span><br><span class="muslim-p-sub">'+p.en+'</span></span><span class="muslim-p-time">'+range12(p.start,p.end)+'</span><span class="muslim-p-dot">'+dot+'</span></div>';
     });
     list.innerHTML = html;
   }
@@ -2868,7 +2882,7 @@ if ('serviceWorker' in navigator) {
       });
     } else if(name==='ramadan'){
       var si=sehriIftarFor(muslimSelectedDate);
-      panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+si.sehri+' AM</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+si.iftar+' PM</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
+      panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+fmt12(si.sehri)+'</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+fmt12(si.iftar)+'</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
     } else if(name==='dua'){
       panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>দোয়া</b></div><div class="muslim-dua"><b>ঘুম থেকে উঠার দোয়া</b>আলহামদুলিল্লাহিল্লাযি আহইয়ানা বাদা মা আমাতানা ওয়া ইলাইহিন নুশুর।</div><div class="muslim-dua"><b>খাবার আগে দোয়া</b>বিসমিল্লাহি ওয়া আলা বারাকাতিল্লাহ।</div><div class="muslim-dua"><b>সফরের দোয়া</b>সুবহানাল্লাযি সাখখারা লানা হাযা ওয়া মা কুন্না লাহু মুকরিনিন।</div></div>';
     } else if(name==='nasihat'){
