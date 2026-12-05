@@ -193,6 +193,7 @@ function waLink(phone,msg){return 'https://wa.me/'+encodeURIComponent(toWa(phone
 function pill(st){var s=STATUS[st];return '<span class="pill '+s[1]+'">'+s[0]+'</span>';}
 
 var ICONS={
+  muslim:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17.5 3.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>',
   home:'<path class="ic ic-h1" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline class="ic ic-h2" points="9 22 9 12 15 12 15 22"/>',
   seba:'<rect class="ic ic-s1" width="7" height="7" x="3" y="3" rx="1.5"/><rect class="ic ic-s2" width="7" height="7" x="14" y="3" rx="1.5"/><rect class="ic ic-s3" width="7" height="7" x="14" y="14" rx="1.5"/><rect class="ic ic-s4" width="7" height="7" x="3" y="14" rx="1.5"/>',
   apply:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -205,7 +206,7 @@ var ICONS={
   nothipotro:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>'
 };
 /* Bottom Navigation Tabs */
-var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
+var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['muslim','Muslim'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
 
 function renderNav(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
@@ -1427,7 +1428,7 @@ function viewMyLoan(){
 
 var /* ================= MENU: সব ভিউ / রাউট ম্যাপিং - START ================= */
 /* View Routing: Maps route -> view function */
-VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,nasihat:viewNasihat,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls,nothipotro:viewNothipotro};
+VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,nasihat:viewNasihat,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls,nothipotro:viewNothipotro,muslim:function(){return window.MuslimView?window.MuslimView.html():'';}};
 function slipBn(n){return String(n==null?'':n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
 function slipMoney(n){var _n=Number(n);if(!isFinite(_n))return '৳০';return '৳'+slipBn(Math.round(_n).toLocaleString('en-IN'));}
 var BN_W=['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
@@ -1687,6 +1688,7 @@ function render(){
   if(window._dotsTarget){var _dt=window._dotsTarget;window._dotsTarget=null;setTimeout(function(){var _de=document.getElementById(_dt);if(_de)_de.scrollIntoView({behavior:'smooth',block:'start'});},100);}
   if(route==='myloan'){initSlides();}
   if(route==='home'){initHomeSlider();}
+  if(route==='muslim'&&window.MuslimView){window.MuslimView.init();}
   if(route==='apply'&&step===4&&!lastApp)initSig();
   if(route==='apply'&&step===2&&!lastApp)updPreview();
 }
@@ -2941,49 +2943,19 @@ if ('serviceWorker' in navigator) {
     tick();
     muslimTimer=setInterval(tick, 1000);
   }
-  function renderMuslimView(){
-    var app=document.getElementById('app');
-    if(!app) return;
-    app.innerHTML=muslimHTML();
-    initMuslim();
-    try{ var _h=document.getElementById('muslimHero'); if(_h){ var _c=getCurrent(new Date()); applyMuslimBg(_h, _c.p.key); } }catch(e){}
+  // Muslim এখন অ্যাপের সাধারণ ট্যাব (TABS / VIEWS-এ আছে)।
+  // অ্যাপ পাতা বানানোর সময় html() নেয়, তারপর init() চালায়। সোয়াইপ, নিচের বারের রঙ সব সাধারণ নিয়মে চলে।
+  window.MuslimView = {
+    html: muslimHTML,
+    init: function(){
+      initMuslim();
+      try{ var _h=document.getElementById('muslimHero'); if(_h){ var _c=getCurrent(new Date()); applyMuslimBg(_h, _c.p.key); } }catch(e){}
+    }
+  };
+  // সরাসরি #muslim দিয়ে খুললে: অ্যাপ এই কোডের আগেই পাতা বানায়, তখন পাতা খালি থাকে — এখানে ভরে দাও
+  if(location.hash.slice(1)==='muslim'){
+    var _app=document.getElementById('app');
+    if(_app && !_app.innerHTML.trim()) _app.innerHTML=muslimHTML();
+    if(document.querySelector('[data-muslim-view]')) window.MuslimView.init();
   }
-  function createMuslimTab(){
-    var b=document.createElement('a');
-    b.className='tab'; b.href='#muslim';
-    b.setAttribute('data-a','nav'); b.setAttribute('data-v','muslim'); b.setAttribute('aria-label','Muslim');
-    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17.5 3.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></svg><span>Muslim</span>';
-    b.addEventListener('click', function(e){
-      if(e){ e.preventDefault(); e.stopPropagation(); }
-      var nav=document.getElementById('nav');
-      if(nav){ nav.querySelectorAll('.tab').forEach(function(el){ el.removeAttribute('aria-current'); }); }
-      b.setAttribute('aria-current','page');
-      setTimeout(renderMuslimView, 60);
-    });
-    return b;
-  }
-  function ensureMuslimTab(){
-    var nav=document.getElementById('nav');
-    if(!nav) return;
-    if(nav.querySelector('[data-v="muslim"]')) return;
-    var tab=createMuslimTab();
-    if(nav.children.length>=2){ nav.insertBefore(tab, nav.children[2]); }
-    else { nav.appendChild(tab); }
-  }
-  
-  // Muslim ক্লিক ফিক্স: static <a> হোক বা JS-এ বানানো <a> হোক — app.js-এর আগে ধরে Muslim ভিউ দেখাবে
-  document.addEventListener('click', function(e){
-    var el = e.target && e.target.closest ? e.target.closest('[data-v="muslim"]') : null;
-    if(!el) return;
-    e.preventDefault(); e.stopPropagation();
-    var nav=document.getElementById('nav');
-    if(nav){ nav.querySelectorAll('.tab').forEach(function(x){ x.removeAttribute('aria-current'); }); }
-    el.setAttribute('aria-current','page');
-    renderMuslimView();
-    setTimeout(renderMuslimView, 90);
-  }, true);
-  document.addEventListener('DOMContentLoaded', ensureMuslimTab);
-  var navEl=document.getElementById('nav');
-  if(navEl && 'MutationObserver' in window){ new MutationObserver(ensureMuslimTab).observe(navEl, {childList:true}); }
-  ensureMuslimTab();
 })();
