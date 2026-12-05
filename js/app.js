@@ -2673,7 +2673,7 @@ if ('serviceWorker' in navigator) {
         '</div>'+
         '<div class="muslim-loc-menu" id="muslimLocMenu" hidden><button type="button" data-loc="Dhaka" class="active">ঢাকা</button><button type="button" data-loc="Chattogram">চট্টগ্রাম</button><button type="button" data-loc="Sylhet">সিলেট</button><button type="button" data-loc="Khulna">খুলনা</button><button type="button" data-loc="Rajshahi">রাজশাহী</button></div>'+
         '<div class="muslim-gps-info" id="muslimGpsInfo" hidden></div>'+
-        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">🌅 Sunrise: <b>06:26</b> <span class="ampm">AM</span><span class="muslim-sun-sep">|</span>🌇 Sunset: <b>05:11</b> <span class="ampm pm">PM</span></span></div>'+
+        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">Sunrise: <b>06:26</b> <span class="ampm">AM</span><span class="muslim-sun-sep">|</span>Sunset: <b>05:11</b> <span class="ampm pm">PM</span></span></div>'+
       '</div>'+
       '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
       '<div class="muslim-bar"><button type="button" id="muslimAlarmBtn">🔔 অ্যালার্ম <span id="muslimAlarmState">চালু</span></button><div class="muslim-bar-divider"></div><button type="button" id="muslimCalBtn">📅 ক্যালেন্ডার</button></div>'+
