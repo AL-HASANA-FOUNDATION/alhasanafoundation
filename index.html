@@ -839,14 +839,12 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 :root[data-theme="dark"] .muslim-pill{background:rgba(255,255,255,.12);color:#E6EFEA;border-color:rgba(255,255,255,.18)}
 .muslim-pill.gps{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .muslim-sun-pill{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.muslim-sun-item{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.82);border:1px solid rgba(0,0,0,.08);padding:7px 10px;border-radius:999px;font-size:.85rem;font-weight:600;color:#14211C}
-:root[data-theme="dark"] .muslim-sun-item{background:rgba(255,255,255,.12);color:#E6EFEA;border-color:rgba(255,255,255,.18)}
+/* Sunrise | Sunset: ছবির উপরে সাধারণ সাদা লেখা, পেছনে bg নেই */
+.muslim-sun-item{display:inline-flex;align-items:center;gap:6px;padding:4px 0;font-size:.85rem;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap}
 .muslim-sun-item b{font-weight:800}
 .muslim-sun-sep{opacity:.45;font-weight:400;margin:0 4px}
-.muslim-sun-item{white-space:nowrap}
-@media (max-width:400px){.muslim-sun-item{font-size:.76rem;gap:4px;padding:7px 9px}.muslim-sun-sep{margin:0 2px}}
-.muslim-sun-item .ampm{font-size:.68rem;background:#0B6B3A;color:#fff;padding:1px 6px;border-radius:999px}
-.muslim-sun-item .ampm.pm{background:#D97706}
+@media (max-width:400px){.muslim-sun-item{font-size:.78rem;gap:4px}.muslim-sun-sep{margin:0 2px}}
+.muslim-sun-item .ampm{font-weight:700}
 .muslim-loc-menu{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
 .muslim-loc-menu button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.85rem;cursor:pointer}
 .muslim-loc-menu button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -868,6 +866,9 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 .muslim-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px;background:transparent;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .muslim-bar button:active{background:rgba(255,255,255,.08)}
 .muslim-bar-divider{width:1px;background:rgba(255,255,255,.18)}
+/* নামাজের তালিকা আর অ্যালার্ম/ক্যালেন্ডার জোড়া: মাঝে ফাঁক নেই, পাতলা দাগ */
+.muslim-prayer-card{border-radius:18px 18px 0 0}
+.muslim-prayer-card + .muslim-bar{margin-top:-14px;border-radius:0 0 18px 18px;border-top:1px solid rgba(255,255,255,.1)}
 .muslim-cal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
 .muslim-cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
 .muslim-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.85rem}
