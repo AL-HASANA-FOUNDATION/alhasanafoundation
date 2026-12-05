@@ -199,7 +199,7 @@ header.top{background:var(--surface);border-bottom:1px solid var(--line)}
 .gate-badge .logo{width:50px;height:50px;border:0;box-shadow:0 1px 8px rgba(0,0,0,.35)}
 .brand b{display:block;font-family:var(--f-display);font-size:1.05rem;line-height:1.2}
 .brand span{font-size:.8rem;color:var(--muted)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;color:var(--muted);text-decoration:none;font-size:.68rem;font-weight:500;border-radius:8px;min-width:0}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab{color:var(--muted)}
@@ -305,7 +305,7 @@ details.card[open] summary{margin-bottom:12px}
 .authbox{max-width:360px;margin:20px auto}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:.92rem;z-index:40;max-width:calc(100% - 32px);text-align:center}
 @media (min-width:720px){
-  nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(6,auto);justify-content:center;gap:4px}
+  nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,auto);justify-content:center;gap:4px}
   .tab{flex-direction:row;gap:8px;font-size:.92rem;padding:10px 14px}
   main{padding-bottom:48px}
   #toast{bottom:32px}
@@ -400,12 +400,6 @@ body.gating::before{display:none}
 @media (prefers-reduced-motion:reduce){
   *{transition:none;animation:none}
 }
-.toc{display:grid;gap:8px}
-.toc a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface2)}
-.toc-num{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:700}
-.toc-arrow{margin-left:auto;color:var(--muted)}
-.nasihat-sec{scroll-margin-top:90px}
-.sec-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:.95rem;margin-right:6px;vertical-align:middle}
 .nasihat-quote{margin:0;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:8px;font-weight:600}
 .nasihat-quote footer{margin-top:6px;font-weight:500;color:var(--muted);font-size:.9rem}
 .committee-grid{display:grid;gap:12px}
@@ -789,7 +783,6 @@ nav.tabs .tab[aria-current="page"] svg .ic{fill:var(--c);stroke:var(--c)}
 .ic-s1{--c:#3b82f6}.ic-s2{--c:#22a45d}.ic-s3{--c:#f97316}.ic-s4{--c:#a855f7}
 .ic-red{--c:#ef4444}
 .ic-l1{--c:#06b6d4}
-.ic-n1{--c:#16a34a}.ic-n2{--c:#eab308}
 
 /* ===== Sticky Header: নিচে স্ক্রল করলে লুকায়, উপরে স্ক্রল করলে আবার আসে ===== */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:32;transition:transform .25s ease}
@@ -802,9 +795,6 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 /* ===== Muslim সেকশন ===== */
 /* ===== Muslim সেকশন — ডেমো থেকে অ্যাপে ===== */
 .muslim-wrap{display:flex;flex-direction:column;gap:14px;padding-bottom:8px}
-.muslim-topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.muslim-date{font-weight:700;font-size:.95rem}
-.muslim-weather-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
 .muslim-hero{border-radius:20px;padding:20px 16px;position:relative;overflow:hidden;color:#14211C;transition:background .6s ease}
 .muslim-hero[data-weather="fajr"]{background:linear-gradient(135deg,#FDE7E9 0%,#FFE8C2 55%,#FFF3D6 100%)}
 .muslim-hero[data-weather="morning"]{background:linear-gradient(135deg,#D6EEFF 0%,#FFF3C4 60%,#FFFFFF 100%)}
@@ -823,18 +813,21 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 .muslim-hero{ background-size:cover!important; background-position:center!important; background-repeat:no-repeat!important; color:#fff!important; }
 .muslim-hero::before{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.12) 45%, rgba(0,0,0,.48) 100%); z-index:0; border-radius:inherit; }
 .muslim-hero > *{ position:relative; z-index:1; }
-.muslim-hero[data-bg="fajr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-fajr.jpg'); }
-.muslim-hero[data-bg="dhuhr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.32)), url('assets/images/bg-dhuhr.jpg'); }
-.muslim-hero[data-bg="asr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-asr.jpg'); }
-.muslim-hero[data-bg="maghrib"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.38)), url('assets/images/bg-maghrib.jpg'); }
-.muslim-hero[data-bg="isha"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.42)), url('assets/images/bg-isha.jpg'); }
+.muslim-hero[data-bg="fajr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-fajr.jpg') !important; }
+.muslim-hero[data-bg="dhuhr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.32)), url('assets/images/bg-dhuhr.jpg') !important; }
+.muslim-hero[data-bg="asr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-asr.jpg') !important; }
+.muslim-hero[data-bg="maghrib"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.38)), url('assets/images/bg-maghrib.jpg') !important; }
+.muslim-hero[data-bg="isha"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.42)), url('assets/images/bg-isha.jpg') !important; }
 .muslim-hero .muslim-pill{ background:rgba(255,255,255,.92); color:#14211C; }
 .muslim-hero .muslim-arc-center, .muslim-hero .muslim-arc-name, .muslim-hero .muslim-countdown{ color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55); }
 /* Progress graph - ektu upore tola (2 bar) */
 .muslim-hero{ padding-top:10px!important; padding-bottom:18px!important; }
 .muslim-arc-wrap{ margin:-4px auto 4px!important; }
 .muslim-arc-center{ top:48px!important; }
-.muslim-hero-sun{position:absolute;top:12px;right:14px;font-size:26px;opacity:.9}
+/* ছবির উপরের সারি: বাঁয়ে তাপমাত্রা, ডানে তারিখ (পেছনে কোনো bg নেই) */
+.muslim-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.muslim-hero-chip{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:.88rem;font-weight:700;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.muslim-hero-chip .ic{font-size:1rem;line-height:1}
 .muslim-arc-wrap{position:relative;width:min(260px,72vw);height:150px;margin:8px auto 6px}
 .muslim-arc-svg{width:100%;height:100%}
 .muslim-arc-center{position:absolute;left:0;right:0;top:38px;text-align:center}
@@ -967,8 +960,8 @@ header.top .dots-ic i{width:4px;height:4px}
 <div id="tsheet" class="tsheet" hidden></div>
 <!-- Notification Panel -->
 <div id="npanel" class="npanel" role="dialog" aria-label="নোটিফিকেশন" hidden></div>
-<!-- আইটেম: হোম | আমাদের সেবা | নসিহত | ডোনেশন | আমার ঋণ | Muslim -->
-<!-- Bottom Navigation: Home, Seba, Nasihat, Donation, My Loan, Muslim -->
+<!-- আইটেম: হোম | আমাদের সেবা | মুসলিম | ডোনেশন | আমার ঋণ -->
+<!-- Bottom Navigation: Home, Seba, Muslim, Donation, My Loan -->
 <nav class="tabs" id="nav" aria-label="প্রধান মেনু"><a class="tab" href="#muslim" data-a="nav" data-v="muslim" aria-label="মুসলিম"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17.5 3.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></svg><span>মুসলিম</span></a></nav>
 <!-- Main Content: Rendered by JS (VIEWS) -->
 <main class="wrap"><div id="app" class="stack"></div></main>
