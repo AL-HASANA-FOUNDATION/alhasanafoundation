@@ -860,15 +860,12 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 .muslim-p-name{font-weight:700;font-size:1rem;line-height:1.2}
 .muslim-p-sub{font-size:.78rem;color:#9BACA3}
 .muslim-p-time{margin-left:auto;text-align:right;font-weight:700;font-size:.95rem;line-height:1.25;white-space:nowrap}
-.muslim-p-dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #9BACA3;display:grid;place-items:center;font-size:12px}
-.muslim-p-row.active .muslim-p-dot{border-color:#fff;background:#fff;color:#0B6B3A}
-.muslim-bar{display:flex;align-items:stretch;background:#1A2B2A;color:#E6EFEA;border-radius:14px;overflow:hidden}
-.muslim-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px;background:transparent;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-.muslim-bar button:active{background:rgba(255,255,255,.08)}
-.muslim-bar-divider{width:1px;background:rgba(255,255,255,.18)}
-/* নামাজের তালিকা আর অ্যালার্ম/ক্যালেন্ডার জোড়া: মাঝে ফাঁক নেই, পাতলা দাগ */
-.muslim-prayer-card{border-radius:18px 18px 0 0}
-.muslim-prayer-card + .muslim-bar{margin-top:-14px;border-radius:0 0 18px 18px;border-top:1px solid rgba(255,255,255,.1)}
+/* প্রতি ওয়াক্তের অ্যালার্ম বেল */
+.muslim-bell{flex:none;width:38px;height:38px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:transparent;color:#7d8f86;transition:background .15s,color .15s}
+.muslim-bell svg{width:20px;height:20px;display:block}
+.muslim-bell.on{background:#F59E0B;color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.45)}
+.muslim-prayer-row.active .muslim-bell{color:#cfe7da}
+.muslim-prayer-row.active .muslim-bell.on{background:#fff;color:#0B6B3A;box-shadow:none}
 .muslim-cal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
 .muslim-cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
 .muslim-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.85rem}
@@ -955,6 +952,13 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 .muslim-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .muslim-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .muslim-back{border:1px solid var(--line);background:var(--surface2);padding:8px 12px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+/* ফিচার আলাদা পেজ হিসেবে */
+.muslim-page-open > :not(#muslimFeatPanel){display:none}
+.muslim-page-open .muslim-panel{background:none;border:0;border-radius:0;padding:0}
+.muslim-page-open .muslim-panel-head{background:#0B6B3A;color:#fff;border-radius:16px;padding:10px 12px;margin-bottom:14px;gap:8px}
+.muslim-page-open .muslim-panel-head b{font-size:1.08rem}
+.muslim-page-open .muslim-back{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem;line-height:1;display:grid;place-items:center;flex:none}
+.muslim-page-ic{font-size:1.15rem;line-height:1}
 .muslim-compass-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
 .muslim-compass{width:220px;height:220px;border-radius:50%;border:3px solid var(--accent);position:relative;background:radial-gradient(circle,#fff 0 60%,#EAF0EC 61% 100%)}
 :root[data-theme="dark"] .muslim-compass{background:radial-gradient(circle,#16221D 0 60%,#1E2E27 61% 100%)}
@@ -1045,7 +1049,7 @@ header.top .dots-ic i{width:4px;height:4px}
 
 
 
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=14"></script>
 
 
 
