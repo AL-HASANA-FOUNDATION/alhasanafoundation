@@ -206,7 +206,7 @@ var ICONS={
   nothipotro:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>'
 };
 /* Bottom Navigation Tabs */
-var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['muslim','Muslim'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
+var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['muslim','মুসলিম'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
 
 function renderNav(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
@@ -2740,7 +2740,7 @@ if ('serviceWorker' in navigator) {
         '</div>'+
         '<div class="muslim-loc-menu" id="muslimLocMenu" hidden><button type="button" data-loc="Dhaka" class="active">ঢাকা</button><button type="button" data-loc="Chattogram">চট্টগ্রাম</button><button type="button" data-loc="Sylhet">সিলেট</button><button type="button" data-loc="Khulna">খুলনা</button><button type="button" data-loc="Rajshahi">রাজশাহী</button></div>'+
         '<div class="muslim-gps-info" id="muslimGpsInfo" hidden></div>'+
-        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">🌅 Sunrise: <b>06:26</b> <span class="ampm">AM</span> <span style="opacity:.7">সকাল</span></span><span class="muslim-sun-item">🌇 Sunset: <b>05:11</b> <span class="ampm pm">PM</span> <span style="opacity:.7">বিকাল</span></span></div>'+
+        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">🌅 Sunrise: <b>06:26</b> <span class="ampm">AM</span><span class="muslim-sun-sep">|</span>🌇 Sunset: <b>05:11</b> <span class="ampm pm">PM</span></span></div>'+
       '</div>'+
       '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
       '<div class="muslim-bar"><button type="button" id="muslimAlarmBtn">🔔 অ্যালার্ম <span id="muslimAlarmState">চালু</span></button><div class="muslim-bar-divider"></div><button type="button" id="muslimCalBtn">📅 ক্যালেন্ডার</button></div>'+
