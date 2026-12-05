@@ -21,10 +21,7 @@ var FCM_TOKEN_KEY='ahf-fcm-token';
 /* ===== SUPER ADMIN (Upay 2 - Email link e password set) ===== */
 var SUPER_ADMIN_EMAIL='rakibulislam727646@gmail.com';
 var SUPER_ADMIN_NAME='রাকিব হোসেন মিয়াজী';
-var NASIHAT_CATS=['কুরআন','হাদিস','নামাজ','সদকা','পরিবার','অন্যান্য'];
 var curAdmin=null;
-var nasihatFilter='সব';
-var nasihatEditId='';
 var nothiEditId='';
 var adminAuthMode='login';
 var adminAuthMsg='';
@@ -66,15 +63,6 @@ function seedNothipotro(){
     {id:'NT5',title:'ফাউন্ডেশনের নিয়মাবলী',desc:'ফাউন্ডেশনের নিয়মাবলী ও নোটিশ।',pdfUrl:'',active:true,views:0,shares:0,prints:0,createdAt:t}
   ];
 }
-function seedNasihats(){
-  var t=todayStr();
-  return [
-    {id:'NS1',title:'কুরআনের আয়াত',cat:'কুরআন',quote:'কে সে ব্যক্তি, যে আল্লাহকে উত্তম ঋণ দেবে? তাহলে তিনি তার জন্য তা বহুগুণ বৃদ্ধি করবেন।',source:'সূরা আল-বাকারা, আয়াত: 245',body:'কর্জে হাসানা অর্থ হলো আল্লাহর সন্তুষ্টির উদ্দেশ্যে প্রয়োজনগ্রস্ত মানুষকে সুদমুক্ত ঋণ দিয়ে সহযোগিতা করা। একজন মানুষের কঠিন সময়ে পাশে দাঁড়ানো এবং তাকে নিজের প্রয়োজন পূরণ করার সুযোগ করে দেওয়া একটি মহৎ কাজ।\n\nআল্লাহ তাআলা আরও বলেন, "আল্লাহ ব্যবসাকে হালাল করেছেন এবং সুদকে হারাম করেছেন।" (সূরা আল-বাকারা, আয়াত: 275) ইসলাম বৈধ ব্যবসা ও ন্যায়সংগত লেনদেনকে অনুমোদন করেছে এবং সুদকে স্পষ্টভাবে নিষিদ্ধ করেছে। আল হাসানা ফাউন্ডেশন এই শিক্ষাকে সামনে রেখে সুদমুক্ত কর্জে হাসানার মাধ্যমে সহযোগিতা করতে চায়।',by:SUPER_ADMIN_NAME,byEmail:SUPER_ADMIN_EMAIL,createdAt:t},
-    {id:'NS2',title:'হাদিস',cat:'হাদিস',quote:'যে ব্যক্তি কোনো মুমিনের দুনিয়ার একটি কষ্ট দূর করে দেয়, আল্লাহ কিয়ামতের দিন তার একটি কষ্ট দূর করে দেবেন।',source:'সহিহ মুসলিম, হাদিস: 2699',body:'মানুষের প্রয়োজনের সময়ে পাশে দাঁড়ানো ইসলামের অন্যতম সুন্দর শিক্ষা। কর্জে হাসানার মাধ্যমে একজন প্রয়োজনগ্রস্ত মানুষ সুদের বোঝা ছাড়াই নিজের প্রয়োজন পূরণের সুযোগ পেতে পারে।\n\nঅন্যদিকে সুদ সম্পর্কে ইসলামে অত্যন্ত কঠোর সতর্কতা এসেছে। রাসুলুল্লাহ ﷺ সুদের গ্রহীতা, সুদদাতা, লেখক এবং সাক্ষী — সকলের ব্যাপারে সতর্ক করেছেন এবং বলেছেন, "তারা সবাই সমান।" (সহিহ মুসলিম, হাদিস: 1598)',by:SUPER_ADMIN_NAME,byEmail:SUPER_ADMIN_EMAIL,createdAt:t},
-    {id:'NS3',title:'সদকা ও মানবসেবা',cat:'সদকা',quote:'তোমরা যে কল্যাণই করো, তা তোমাদের নিজেদের জন্যই কল্যাণ।',source:'সূরা আল-বাকারা, আয়াত: 272',body:'সদকা শুধু অর্থ দিয়ে করার বিষয় নয়। একজন অসহায় মানুষের পাশে দাঁড়ানো, প্রয়োজনের সময়ে সহযোগিতা করা, ক্ষুধার্তকে খাবার দেওয়া কিংবা বিপদগ্রস্ত মানুষের কষ্ট কিছুটা লাঘব করাও কল্যাণের কাজ।\n\nমানুষের সেবা করার সবচেয়ে সুন্দর দিক হলো — এর মাধ্যমে একজন মানুষের প্রয়োজন যেমন পূরণ হতে পারে, তেমনি সমাজে পারস্পরিক ভালোবাসা ও সহযোগিতার পরিবেশও তৈরি হয়।',by:SUPER_ADMIN_NAME,byEmail:SUPER_ADMIN_EMAIL,createdAt:t},
-    {id:'NS4',title:'আমাদের কথা',cat:'অন্যান্য',quote:'হয়তো আমাদের ছোট একটি সহযোগিতা কারও জীবনে বড় একটি পরিবর্তনের কারণ হতে পারে।',source:'আল হাসানা ফাউন্ডেশন',body:'আল হাসানা ফাউন্ডেশনের পথচলার মূল উদ্দেশ্য হলো মানুষের পাশে দাঁড়ানো এবং প্রয়োজনগ্রস্ত মানুষের জন্য সুদমুক্ত সহযোগিতার একটি সুযোগ তৈরি করা।\n\nআমাদের এই উদ্যোগ কোনো ব্যক্তিগত লাভ বা স্বার্থের জন্য নয়। বরং আল্লাহর সন্তুষ্টির আশায়, মানুষের কল্যাণে এবং একটি সুদমুক্ত সহযোগিতার পরিবেশ তৈরির উদ্দেশ্যেই এই প্রচেষ্টা। আল্লাহ আমাদের এই ক্ষুদ্র প্রচেষ্টা কবুল করুন। আমিন।',by:SUPER_ADMIN_NAME,byEmail:SUPER_ADMIN_EMAIL,createdAt:t}
-  ];
-}
 function seedAdmins(){
   return [{id:'AD1',name:SUPER_ADMIN_NAME,email:SUPER_ADMIN_EMAIL,role:'super',pwHash:'',status:'pending',createdAt:todayStr()}];
 }
@@ -106,15 +94,13 @@ function seed(){
       {id:'D1',amt:120000,on:'2026-01-10',note:'প্রাথমিক তহবিল'},
       {id:'D2',amt:60000,on:'2026-08-15',note:'মাসিক অনুদান'}
     ],
-    nasihats:seedNasihats(),
     admins:seedAdmins(),
     history:[]};
 }
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1){['apps','loans','committee','donations','notifs','nasihats','admins','history','nothipotro'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});if(!o.nasihats.length)o.nasihats=seedNasihats();if(!o.admins.length)o.admins=seedAdmins();o.apps.forEach(function(a){if(!STATUS[a.status])a.status='submitted';});o.loans.forEach(function(l){if(!Array.isArray(l.ins))l.ins=[];});if(!o.nextApp)o.nextApp=o.apps.length+1;return o;}}}catch(e){}return seed();}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1){['apps','loans','committee','donations','notifs','admins','history','nothipotro'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});if(!o.admins.length)o.admins=seedAdmins();o.apps.forEach(function(a){if(!STATUS[a.status])a.status='submitted';});o.loans.forEach(function(l){if(!Array.isArray(l.ins))l.ins=[];});if(!o.nextApp)o.nextApp=o.apps.length+1;return o;}}}catch(e){}return seed();}
 function save(){if(FB.cfg){fbSave();return;}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
-var S=FB.cfg?{v:1,apps:[],loans:[],committee:[],donations:[],notifs:[],nasihats:seedNasihats(),admins:seedAdmins(),history:[],nextApp:1,pubBen:[]}:load();
-if(!Array.isArray(S.nasihats)||!S.nasihats.length)S.nasihats=seedNasihats();
+var S=FB.cfg?{v:1,apps:[],loans:[],committee:[],donations:[],notifs:[],admins:seedAdmins(),history:[],nextApp:1,pubBen:[]}:load();
 if(!Array.isArray(S.nothipotro)||!S.nothipotro.length)S.nothipotro=seedNothipotro();
 if(!Array.isArray(S.admins)||!S.admins.length)S.admins=seedAdmins();
 if(!Array.isArray(S.history))S.history=[];
@@ -200,13 +186,12 @@ var ICONS={
   beneficiaries:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   committee:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   myloan:'<path class="ic ic-l1" d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
-  nasihat:'<path class="ic ic-n1" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path class="ic ic-n2" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   donation:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path class="ic ic-red" d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/>',
   admin:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   nothipotro:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>'
 };
 /* Bottom Navigation Tabs */
-var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['muslim','মুসলিম'],['nasihat','নসিহত'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
+var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['muslim','মুসলিম'],['donation','ডোনেশন'],['myloan','আমার ঋণ']];
 
 function renderNav(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
@@ -268,12 +253,10 @@ function committeeHome(){
 
 /* View: Home */
 function viewHome(){
-  var _allH=S.nasihats||[]; var _dayNum=Math.floor(Date.now()/86400000); var _tod=_allH.length?_allH[_dayNum%_allH.length]:null;
-  var _todayHtml=_tod?'<section class="card stack" style="background:var(--accent-soft);border-color:transparent"><div class="small muted">আজকের নসিহত • '+esc(_tod.cat)+'</div><blockquote class="nasihat-quote" style="margin:0">“'+esc(_tod.quote)+'”<footer>— '+esc(_tod.source||'')+'</footer></blockquote><div class="actions"><a class="btn sm" href="#nasihat">সব নসিহত দেখুন →</a></div></section>':'';
   return '<div class="topphoto home-slider" id="homeSlider"><div class="home-slider-track" id="homeSliderTrack"><div class="home-slide active"><img src="'+HOMEPHOTO+'" alt="আল হাসানা ফাউন্ডেশন - Together we work for the hereafter" width="1400" height="521"></div><div class="home-slide"><img src="'+HOMEPHOTO2+'" alt="আল হাসানা ফাউন্ডেশন - নৌকায় পাট নিয়ে কাজ করছেন একজন মানুষ" width="1400" height="545"></div></div><button class="home-slider-arrow prev" type="button" aria-label="আগের ছবি">\u2039</button><button class="home-slider-arrow next" type="button" aria-label="পরের ছবি">\u203a</button><div class="home-slider-dots"><button class="home-dot active" type="button" aria-label="১ নম্বর ছবি"></button><button class="home-dot" type="button" aria-label="২ নম্বর ছবি"></button></div></div>'+
     '<section class="hero"><p class="eyebrow">সুদবিহীন ঋণ</p><h1>কর্জে হাসানা দিয়ে<br>পাশে থাকি</h1>'+
     '<p>অসচ্ছল মানুষকে সুদ ও অতিরিক্ত চার্জ ছাড়া ঋণ দিয়ে আমরা তাদের পায়ে দাঁড়াতে সাহায্য করি। যতটুকু দেওয়া হয়, কিস্তিতে ততটুকুই ফেরত আসে, আর সেই টাকা আবার আরেকজনের কাজে লাগে।</p></section>'+
-    +_todayHtml+'<section id="sec-about" class="card stack home-about"><div class="home-box-head"><h2>আমাদের সম্পর্কে</h2></div><p>ফাউন্ডেশনটি একটি অলাভজনক, সমাজকল্যাণমূলক ও সুদবিহীন নীতিতে পরিচালিত প্রতিষ্ঠান হিসেবে কার্যক্রম পরিচালনা করবে।</p></section>'+
+    +'<section id="sec-about" class="card stack home-about"><div class="home-box-head"><h2>আমাদের সম্পর্কে</h2></div><p>ফাউন্ডেশনটি একটি অলাভজনক, সমাজকল্যাণমূলক ও সুদবিহীন নীতিতে পরিচালিত প্রতিষ্ঠান হিসেবে কার্যক্রম পরিচালনা করবে।</p></section>'+
     '<section id="sec-goal" class="card stack home-goal"><div class="home-box-head"><h2>প্রধান উদ্দেশ্য</h2></div><p>ফাউন্ডেশনের প্রধান উদ্দেশ্য হলো আর্থিকভাবে অসচ্ছল ও প্রকৃত প্রয়োজনগ্রস্ত ব্যক্তিদের কর্জে হাসানা (সুদবিহীন ঋণ) প্রদান এবং পারস্পরিক সহযোগিতার মাধ্যমে মানবকল্যাণে ভূমিকা রাখা।</p></section>'+
     committeeHome();
 }
@@ -495,7 +478,7 @@ function viewCommittee(){
 
 
 
-/* ===== Admin / Nasihat / History helpers (Phase 1-3) ===== */
+/* ===== Admin / History helpers (Phase 1-3) ===== */
 function hashPw(s){var h=2166136261;var str='AHF-'+String(s||'');for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return 'h'+(h>>>0).toString(36);}
 function isSuperAdmin(){return !!(curAdmin&&curAdmin.email===SUPER_ADMIN_EMAIL);}
 function curRole(){if(!curAdmin)return '';if(isSuperAdmin())return 'super';var r=String(curAdmin.role||'').toLowerCase();if(r==='moderator')return 'moderator';if(r==='super')return 'super';return 'admin';}
@@ -509,7 +492,6 @@ function canManageModerators(){return isSuperRole();}
 function canManageAdmins(){return curRole()==='super';}
 function canViewHistory(){return isSuperRole();}
 function canEditFund(){return isSuperRole();}
-function canDeleteNasihat(){return !!curAdmin;}
 function roleLabel(r){if(r==='super')return 'Super Admin';if(r==='moderator')return 'Moderator';return 'Admin';}
 function normRole(r){var x=String(r||'').toLowerCase();if(x==='moderator')return 'moderator';if(x==='super')return 'super';return 'admin';}
 function adminName(){return curAdmin?curAdmin.name:'অ্যাডমিন';}
@@ -521,32 +503,9 @@ function addHistory(action,target,detail){
   if(FB.cfg&&FB.db&&FB.isAdmin&&!isSuperRole()){try{FB.db.collection('history').doc(_h.id).set(JSON.parse(JSON.stringify(_h))).catch(function(){});}catch(e){}}
   if(S.history.length>200)S.history=S.history.slice(0,200);
 }
-function nasihatById(id){return (S.nasihats||[]).filter(function(x){return x.id===id;})[0]||null;}
-function nasihatBodyHtml(body){
-  return String(body||'').split('\n').filter(function(x){return x.trim();}).map(function(x){return '<p>'+esc(x)+'</p>';}).join('');
-}
 function fmtTimeFull(ts){try{var d=new Date(ts);if(isNaN(d.getTime()))return '';return bn(d.getDate())+'/'+bn(d.getMonth()+1)+'/'+bn(d.getFullYear())+' '+bn(String(d.getHours()).padStart(2,'0'))+':'+bn(String(d.getMinutes()).padStart(2,'0'));}catch(e){return '';}}
 
 
-/* View: Nasihat */
-function viewNasihat(){
-  var all=S.nasihats||[];
-  var list = nasihatFilter==='সব' ? all : all.filter(function(x){return x.cat===nasihatFilter;});
-  var day = new Date(); var dayNum = Math.floor(day.getTime()/86400000);
-  var todays = all.length ? all[dayNum % all.length] : null;
-  var cats=['সব'].concat(NASIHAT_CATS);
-  var filterHtml='<div class="chips" style="flex-wrap:wrap">'+cats.map(function(c){return '<button class="chip" data-a="nasihatFilter" data-v="'+c+'" aria-pressed="'+(nasihatFilter===c)+'">'+c+'</button>';}).join('')+'</div>';
-  var todayHtml = todays ? '<section class="card stack" style="background:var(--accent-soft);border-color:transparent"><div class="small muted">আজকের নসিহত • '+esc(todays.cat)+'</div><h3 style="margin:0">'+esc(todays.title)+'</h3><blockquote class="nasihat-quote">“'+esc(todays.quote)+'”<footer>— '+esc(todays.source||'')+'</footer></blockquote></section>' : '';
-  var tocHtml='<section class="card stack"><h3>সূচিপত্র</h3><nav class="toc">'+list.map(function(n,i){return '<a href="#nasihat" data-a="nasihatGoto" data-v="nasihat-'+n.id+'"><span class="toc-num">'+bn(i+1)+'</span><span>'+esc(n.title)+'</span><span class="small muted" style="margin-left:6px">('+esc(n.cat)+')</span><span class="toc-arrow">↓</span></a>';}).join('')+'</nav></section>';
-  var secs = list.map(function(n,i){
-    return '<section class="card stack nasihat-sec" id="nasihat-'+n.id+'"><h3><span class="sec-num">'+bn(i+1)+'</span> '+esc(n.title)+' <span class="small muted">• '+esc(n.cat)+'</span></h3>'+
-    '<blockquote class="nasihat-quote">“'+esc(n.quote)+'”<footer>— '+esc(n.source||'')+'</footer></blockquote>'+
-    nasihatBodyHtml(n.body)+
-    '<p class="small muted">— '+esc(n.by||'')+'</p></section>';
-  }).join('');
-  if(!secs) secs='<p class="muted">এই ক্যাটাগরিতে এখনো কোনো নসিহত নেই।</p>';
-  return '<h2>নসিহত</h2><p class="muted">কুরআন, হাদিস ও সদকার আলোকে কর্জে হাসানা সম্পর্কে কিছু নসিহত।</p>'+todayHtml+filterHtml+secs;
-}
 
 
 
@@ -755,13 +714,12 @@ function viewAdmin(){
   if(isSuperRole()) tabs.push(['fund','ফান্ড']);
   if(isAdminRole()) tabs.push(['mem','কমিটি']);
   if(isSuperAdmin()) tabs.push(['pay','পেমেন্ট নম্বর']);
-  tabs.push(['nasihat','নসিহত']);
   tabs.push(['nothipotro','নথিপত্র']);
   if(isSuperRole()) tabs.push(['history','History']);
   if(isSuperRole()) tabs.push(['admins','Admin & Moderator']);
   var head='<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">অ্যাডমিন প্যানেল</h2><div class="small muted">লগইন: '+esc(curAdmin.name)+' • '+esc(curAdmin.email)+' • '+roleLabel(curRole())+'</div></div><button class="btn sm danger" data-a="logout">লগআউট</button></div>'+
     '<div class="subtabs">'+tabs.map(function(x){return '<button class="chip" data-a="atab" data-v="'+x[0]+'" aria-pressed="'+(adminTab===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
-  if(isModerator()) head+='<div class="demo">তুমি Moderator হিসেবে লগইন করেছো। তুমি লোন আবেদনে যাচাই শুরু, কিস্তি এন্ট্রি, নোটিফিকেশন পাঠানো, নসিহত লেখা ও মোছা আর আলোকিত সমাজের সব কাজ করতে পারবে। ঋণ অনুমোদন বা বাতিল, কমিটি, Fund, History, পেমেন্ট নম্বর আর Admin / Moderator ম্যানেজ করতে পারবে না।</div>';
+  if(isModerator()) head+='<div class="demo">তুমি Moderator হিসেবে লগইন করেছো। তুমি লোন আবেদনে যাচাই শুরু, কিস্তি এন্ট্রি, নোটিফিকেশন পাঠানো আর আলোকিত সমাজের সব কাজ করতে পারবে। ঋণ অনুমোদন বা বাতিল, কমিটি, Fund, History, পেমেন্ট নম্বর আর Admin / Moderator ম্যানেজ করতে পারবে না।</div>';
   var body='';
   if(adminTab==='apps')body=adminApps();
   else if(adminTab==='als')body=adminAls();
@@ -769,7 +727,6 @@ function viewAdmin(){
   else if(adminTab==='rem')body=adminRem();
   else if(adminTab==='fund')body=adminFund(T);
   else if(adminTab==='notif')body=adminNotif();
-  else if(adminTab==='nasihat')body=adminNasihat();
   else if(adminTab==='nothipotro')body=adminNothipotro();
   else if(adminTab==='pay')body=adminPay();
   else if(adminTab==='admins')body=adminAdmins();
@@ -782,24 +739,6 @@ function viewAdmin(){
 
 
 
-function adminNasihat(){
-  var editing = nasihatEditId ? nasihatById(nasihatEditId) : null;
-  var catOpts = NASIHAT_CATS.map(function(c){return '<option value="'+c+'"'+(editing&&editing.cat===c?' selected':'')+'>'+c+'</option>';}).join('');
-  var form='<form data-form="nasihat" class="card stack"><h3>'+(editing?'নসিহত এডিট করুন':'নতুন নসিহত লিখুন')+'</h3>'+
-    '<div class="grid2"><div class="field"><label for="ns-title">শিরোনাম</label><input id="ns-title" autocomplete="off" value="'+esc(editing?editing.title:'')+'"></div>'+
-    '<div class="field"><label for="ns-cat">ক্যাটাগরি</label><select id="ns-cat">'+catOpts+'</select></div></div>'+
-    '<div class="field"><label for="ns-quote">আয়াত / হাদিস / উক্তি</label><textarea id="ns-quote" rows="2">'+esc(editing?editing.quote:'')+'</textarea></div>'+
-    '<div class="field"><label for="ns-source">সূত্র (যেমন: সূরা বাকারা, আয়াত 245)</label><input id="ns-source" autocomplete="off" value="'+esc(editing?editing.source:'')+'"></div>'+
-    '<div class="field"><label for="ns-body">বিস্তারিত লেখা (প্রতি প্যারা নতুন লাইনে)</label><textarea id="ns-body" rows="6">'+esc(editing?editing.body:'')+'</textarea></div>'+
-    '<div class="actions"><button class="btn primary" type="submit">'+(editing?'আপডেট করুন':'যোগ করুন')+'</button>'+(editing?'<button class="btn" type="button" data-a="nasihatCancel">বাতিল</button>':'')+'</div>'+
-    '<p class="small muted">সেভ দিলেই Firebase/ডেমোতে সেভ হবে, সবার ফোনে সঙ্গে সঙ্গে চলে যাবে।'+''+'</p></form>';
-  var list='<div class="stack tight">'+(S.nasihats||[]).map(function(n){
-    var delBtn = canDeleteNasihat() ? '<button class="btn sm '+(pending==='nasihat'+n.id?'danger':'')+'" data-a="nasihatDel" data-id="'+n.id+'">'+(pending==='nasihat'+n.id?'নিশ্চিত করুন':'মুছুন')+'</button>' : '<span class="small muted">মোছা শুধু Admin করতে পারবেন</span>';
-    return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><b>'+esc(n.title)+'</b><div class="small muted">'+esc(n.cat)+' • '+esc(n.source||'')+' • '+esc(n.by||'')+'</div><p class="small" style="margin-top:6px;white-space:pre-wrap">'+esc(String(n.quote||'').slice(0,160))+'</p></div><div class="actions" style="flex:none"><button class="btn sm" data-a="nasihatEdit" data-id="'+n.id+'">এডিট</button>'+delBtn+'</div></div></div>';
-  }).join('')+'</div>';
-  if(!(S.nasihats||[]).length) list='<p class="muted">এখনো কোনো নসিহত নেই।</p>';
-  return form+'<h3>সব নসিহত ('+bn((S.nasihats||[]).length)+')</h3>'+list;
-}
 
 
 
@@ -816,7 +755,7 @@ function adminAdmins(){
       return '<div class="card"><div class="row" style="justify-content:space-between"><div class="grow"><b>'+esc(a.name)+'</b><div class="small muted">'+esc(a.email)+' • '+roleLabel(normRole(a.role))+' • '+(a.status==='pending'?'পাসওয়ার্ড সেট হয়নি':'Active')+'</div></div>'+(canDel?'<button class="btn sm '+(pending==='admin'+a.id?'danger':'')+'" data-a="adminDel" data-id="'+a.id+'">'+(pending==='admin'+a.id?'নিশ্চিত করুন':'সরান')+'</button>':'<span class="small muted">সরানো যাবে না</span>')+'</div></div>';
     }).join('')+'</div>';
   }
-  out+='<form data-form="moderatorAdd" class="card stack"><h3>নতুন Moderator যোগ করুন ('+(isSuperAdmin()?'Super Admin / Admin':'Admin')+')</h3><p class="small muted">Moderator-রা আবেদন যাচাই, কিস্তি এন্ট্রি, নোটিফিকেশন ও নসিহত লিখতে পারবেন। কিন্তু কাউকে যোগ/বাতিল, অনুমোদন, History ও ফান্ড এডিট করতে পারবেন না। ইমেইল দিয়ে যোগ করুন, নতুন Moderator-কে বলুন "কমিটি লগইন → পাসওয়ার্ড সেট"-এ গিয়ে পাসওয়ার্ড বানাতে।</p>'+
+  out+='<form data-form="moderatorAdd" class="card stack"><h3>নতুন Moderator যোগ করুন ('+(isSuperAdmin()?'Super Admin / Admin':'Admin')+')</h3><p class="small muted">Moderator-রা আবেদন যাচাই, কিস্তি এন্ট্রি ও নোটিফিকেশন পাঠাতে পারবেন। কিন্তু কাউকে যোগ/বাতিল, অনুমোদন, History ও ফান্ড এডিট করতে পারবেন না। ইমেইল দিয়ে যোগ করুন, নতুন Moderator-কে বলুন "কমিটি লগইন → পাসওয়ার্ড সেট"-এ গিয়ে পাসওয়ার্ড বানাতে।</p>'+
     '<div class="grid2"><div class="field"><label for="mo-name">নাম</label><input id="mo-name" autocomplete="off"></div><div class="field"><label for="mo-email">ইমেইল</label><input id="mo-email" type="email" autocomplete="off"></div></div>'+
     '<button class="btn primary" type="submit" style="align-self:flex-start">Moderator যোগ করুন</button></form>';
   var modList=(S.admins||[]).filter(function(a){return normRole(a.role)==='moderator';});
@@ -835,7 +774,7 @@ function adminHistory(){
   var list=(S.history||[]).map(function(h){
     return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><b>'+esc(h.action)+' — '+esc(h.target||'')+'</b><div class="small muted">'+esc(h.by||'')+' ('+esc(h.byEmail||'')+') • '+fmtTimeFull(h.at)+'</div>'+(h.detail?'<p class="small" style="margin-top:4px">'+esc(h.detail)+'</p>':'')+'</div></div></div>';
   }).join('');
-  var rules='<section class="card stack"><h3>Firestore Rules (Firebase Console-এ বসাতে হবে)</h3><p class="small muted">Firebase Console → Firestore → Rules-এ নিচের কোডটা পেস্ট করুন। এতে Super Admin, Admin ও Moderator-এর অনুমতি আলাদা করা আছে।</p><pre style="white-space:pre-wrap;font-size:.8rem;background:var(--surface2);padding:10px;border-radius:8px">'+"rules_version = '2';\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    // ---------- সাহায্যকারী ফাংশন ----------\n\n    function signedIn() {\n      return request.auth != null;\n    }\n\n    // Super Admin-এর নির্দিষ্ট ইমেইল\n    function isSuperEmail() {\n      return signedIn()\n        &amp;&amp; request.auth.token.email == 'rakibulislam727646@gmail.com';\n    }\n\n    // কমিটির সদস্য (Moderator / Admin / Super Admin)\n    function isStaff() {\n      return signedIn()\n        &amp;&amp; (\n          isSuperEmail()\n          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n        );\n    }\n\n    function roleOf(uid) {\n      return get(\n        /databases/$(database)/documents/admins/$(uid)\n      ).data.get('role', 'admin').lower();\n    }\n\n    // Super Admin\n    function isSuper() {\n      return isSuperEmail()\n        || (\n          signedIn()\n          &amp;&amp; exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n          &amp;&amp; roleOf(request.auth.uid) == 'super'\n        );\n    }\n\n    // Admin + Super Admin (Moderator বাদে)\n    function isFullAdmin() {\n      return isSuperEmail()\n        || (\n          isStaff()\n          &amp;&amp; roleOf(request.auth.uid) != 'moderator'\n        );\n    }\n\n\n    // ---------- সবাই পড়তে পারবে ----------\n\n    match /committee/{id} {\n      allow read: if true;\n      allow write: if isFullAdmin();\n    }\n\n    // হোম পেজের উপকারভোগী তালিকা (অ্যাপ নিজে লেখে, তাই Moderator-ও পারবে)\n    match /beneficiaries/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n    // নোটিফিকেশন: পাঠাতে পারবে সবাই কমিটি, মুছতে শুধু Admin / Super Admin\n    match /notifications/{id} {\n      allow read: if true;\n      allow create, update: if isStaff();\n      allow delete: if isFullAdmin();\n    }\n\n    // নসিহত: Moderator লিখতে ও মুছতে পারবে\n    match /nasihats/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n    // নথিপত্র: সবাই পড়তে পারবে, লিখতে পারবে কমিটি\n    match /nothipotro/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n\n    // ---------- Payment Settings ----------\n    // দানের পেজে সবাই নম্বর দেখবে, বদলাতে পারবে শুধু Super Admin\n\n    match /settings/{doc} {\n      allow read: if true;\n      allow write: if isSuper();\n    }\n\n\n    // ---------- লোন আবেদন ----------\n\n    match /apps/{id} {\n\n      // সদস্য শুধু নিজের আবেদন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      // সদস্য শুধু নিজের নামে \"submitted\" আবেদন তৈরি করতে পারবে\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.uid == request.auth.uid\n        &amp;&amp; request.resource.data.status == 'submitted';\n\n      // Admin / Super Admin সব করতে পারবে।\n      // Moderator শুধু \"যাচাই শুরু\" (submitted &lt;-&gt; under_review) এবং মন্তব্য লিখতে পারবে,\n      // অনুমোদন / বাতিল পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['status', 'note'])\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- লোন ----------\n\n    match /loans/{id} {\n\n      // সদস্য শুধু নিজের লোন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      allow create: if isFullAdmin();\n\n      // Admin / Super Admin সব বদলাতে পারবে।\n      // Moderator শুধু কিস্তির তালিকা (ins) বদলাতে পারবে (কিস্তি এন্ট্রির জন্য),\n      // কিস্তির সংখ্যা বাড়ানো-কমানো, টাকা, মালিক ইত্যাদি বদলাতে পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['ins'])\n          &amp;&amp; request.resource.data.ins.size() == resource.data.ins.size()\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- আলোকিত সমাজ প্রতিযোগিতার আবেদন ----------\n\n    match /alsApps/{id} {\n\n      // আবেদনকারী আবেদন নম্বর + মোবাইল (ডকুমেন্ট আইডি) জানলে নিজের আবেদন দেখতে পারবে\n      allow get: if true;\n\n      // পুরো তালিকা দেখতে পারবে কমিটি (Moderator সহ)\n      allow list: if isStaff();\n\n      // যে কেউ নতুন আবেদন জমা দিতে পারবে (অবস্থা \"submitted\", সিদ্ধান্তের ঘর ফাঁকা)\n      allow create: if request.resource.data.id == id\n        &amp;&amp; request.resource.data.status == 'submitted'\n        &amp;&amp; request.resource.data.reason == ''\n        &amp;&amp; request.resource.data.name is string\n        &amp;&amp; request.resource.data.name.size() &gt; 0\n        &amp;&amp; request.resource.data.name.size() &lt; 150\n        &amp;&amp; request.resource.data.mobile is string\n        &amp;&amp; request.resource.data.mobile.size() &lt; 25\n        &amp;&amp; request.resource.data.keys().size() &lt; 30\n        &amp;&amp; !('decidedBy' in request.resource.data);\n\n      // Moderator / Admin / Super Admin অবস্থা বদলাতে পারবে, শুধু এই ঘরগুলো\n      allow update: if isStaff()\n        &amp;&amp; request.resource.data.status in ['submitted', 'under_review', 'approved', 'rejected']\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n          .hasOnly(['status', 'reason', 'decidedBy', 'decidedByEmail', 'decidedRole', 'decidedAt']);\n\n      // মুছতে পারবে সব কমিটি সদস্য (Moderator সহ)\n      allow delete: if isStaff();\n    }\n\n    // আলোকিত সমাজের আবেদন নম্বর গণনা\n    match /meta/alsCounter {\n      allow get: if true;\n      allow create: if request.resource.data.n == 1;\n      allow update: if request.resource.data.n == resource.data.n + 1;\n    }\n\n\n    // ---------- ফান্ড (অনুদান): শুধু Super Admin ----------\n\n    match /donations/{id} {\n      allow read, write: if isSuper();\n    }\n\n\n    // ---------- History ----------\n    // নতুন লাইন লিখতে পারবে সব কমিটি (নিজের কাজের হিসাবের জন্য),\n    // পড়া, বদলানো, মোছা শুধু Super Admin।\n\n    match /history/{id} {\n      allow create: if isStaff();\n      allow read, update, delete: if isSuper();\n    }\n\n\n    // ---------- Admin / Moderator ম্যানেজমেন্ট: শুধু Super Admin ----------\n\n    match /admins/{uid} {\n\n      // প্রত্যেকে শুধু নিজের document পড়তে পারবে (লগইনে role জানার জন্য)\n      allow get: if signedIn()\n        &amp;&amp; (\n          request.auth.uid == uid\n          || isSuper()\n        );\n\n      allow list: if isSuper();\n\n      allow create, update, delete: if isSuper();\n    }\n\n\n    // ---------- Push Notification Tokens ----------\n\n    match /fcmTokens/{token} {\n\n      // Token client-side code নিজে পড়বে না; Cloud Function/Admin SDK Rules bypass করে।\n      allow read: if false;\n\n      // Document ID এবং token field একই হতে হবে।\n      allow create, update: if signedIn()\n        &amp;&amp; request.resource.data.keys()\n          .hasOnly([\n            'token',\n            'createdAt',\n            'updatedAt',\n            'platform',\n            'ua'\n          ])\n        &amp;&amp; request.resource.data.token is string\n        &amp;&amp; request.resource.data.token.size() > 0\n        &amp;&amp; request.resource.data.token == token;\n    }\n\n\n    // ---------- আবেদন নম্বর গণনা ----------\n\n    match /meta/counter {\n\n      allow read: if signedIn();\n\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.apps == 1;\n\n      allow update: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; request.resource.data.apps == resource.data.apps + 1\n        );\n    }\n\n\n    // ---------- বাকি সব বন্ধ ----------\n  }\n}"+'</pre><p class="small muted">ডেমো মোডে Rules লাগবে না, কারণ ডেটা এই ফোনেই থাকে।</p></section>';
+  var rules='<section class="card stack"><h3>Firestore Rules (Firebase Console-এ বসাতে হবে)</h3><p class="small muted">Firebase Console → Firestore → Rules-এ নিচের কোডটা পেস্ট করুন। এতে Super Admin, Admin ও Moderator-এর অনুমতি আলাদা করা আছে।</p><pre style="white-space:pre-wrap;font-size:.8rem;background:var(--surface2);padding:10px;border-radius:8px">'+"rules_version = '2';\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    // ---------- সাহায্যকারী ফাংশন ----------\n\n    function signedIn() {\n      return request.auth != null;\n    }\n\n    // Super Admin-এর নির্দিষ্ট ইমেইল\n    function isSuperEmail() {\n      return signedIn()\n        &amp;&amp; request.auth.token.email == 'rakibulislam727646@gmail.com';\n    }\n\n    // কমিটির সদস্য (Moderator / Admin / Super Admin)\n    function isStaff() {\n      return signedIn()\n        &amp;&amp; (\n          isSuperEmail()\n          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n        );\n    }\n\n    function roleOf(uid) {\n      return get(\n        /databases/$(database)/documents/admins/$(uid)\n      ).data.get('role', 'admin').lower();\n    }\n\n    // Super Admin\n    function isSuper() {\n      return isSuperEmail()\n        || (\n          signedIn()\n          &amp;&amp; exists(/databases/$(database)/documents/admins/$(request.auth.uid))\n          &amp;&amp; roleOf(request.auth.uid) == 'super'\n        );\n    }\n\n    // Admin + Super Admin (Moderator বাদে)\n    function isFullAdmin() {\n      return isSuperEmail()\n        || (\n          isStaff()\n          &amp;&amp; roleOf(request.auth.uid) != 'moderator'\n        );\n    }\n\n\n    // ---------- সবাই পড়তে পারবে ----------\n\n    match /committee/{id} {\n      allow read: if true;\n      allow write: if isFullAdmin();\n    }\n\n    // হোম পেজের উপকারভোগী তালিকা (অ্যাপ নিজে লেখে, তাই Moderator-ও পারবে)\n    match /beneficiaries/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n    // নোটিফিকেশন: পাঠাতে পারবে সবাই কমিটি, মুছতে শুধু Admin / Super Admin\n    match /notifications/{id} {\n      allow read: if true;\n      allow create, update: if isStaff();\n      allow delete: if isFullAdmin();\n    }\n\n    // নথিপত্র: সবাই পড়তে পারবে, লিখতে পারবে কমিটি\n    match /nothipotro/{id} {\n      allow read: if true;\n      allow write: if isStaff();\n    }\n\n\n    // ---------- Payment Settings ----------\n    // দানের পেজে সবাই নম্বর দেখবে, বদলাতে পারবে শুধু Super Admin\n\n    match /settings/{doc} {\n      allow read: if true;\n      allow write: if isSuper();\n    }\n\n\n    // ---------- লোন আবেদন ----------\n\n    match /apps/{id} {\n\n      // সদস্য শুধু নিজের আবেদন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      // সদস্য শুধু নিজের নামে \"submitted\" আবেদন তৈরি করতে পারবে\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.uid == request.auth.uid\n        &amp;&amp; request.resource.data.status == 'submitted';\n\n      // Admin / Super Admin সব করতে পারবে।\n      // Moderator শুধু \"যাচাই শুরু\" (submitted &lt;-&gt; under_review) এবং মন্তব্য লিখতে পারবে,\n      // অনুমোদন / বাতিল পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.status in ['submitted', 'under_review']\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['status', 'note'])\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- লোন ----------\n\n    match /loans/{id} {\n\n      // সদস্য শুধু নিজের লোন দেখবে, কমিটি সব দেখবে\n      allow read: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; resource.data.uid == request.auth.uid\n        );\n\n      allow create: if isFullAdmin();\n\n      // Admin / Super Admin সব বদলাতে পারবে।\n      // Moderator শুধু কিস্তির তালিকা (ins) বদলাতে পারবে (কিস্তি এন্ট্রির জন্য),\n      // কিস্তির সংখ্যা বাড়ানো-কমানো, টাকা, মালিক ইত্যাদি বদলাতে পারবে না।\n      allow update: if isFullAdmin()\n        || (\n          isStaff()\n          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n            .hasOnly(['ins'])\n          &amp;&amp; request.resource.data.ins.size() == resource.data.ins.size()\n        );\n\n      allow delete: if isFullAdmin();\n    }\n\n\n    // ---------- আলোকিত সমাজ প্রতিযোগিতার আবেদন ----------\n\n    match /alsApps/{id} {\n\n      // আবেদনকারী আবেদন নম্বর + মোবাইল (ডকুমেন্ট আইডি) জানলে নিজের আবেদন দেখতে পারবে\n      allow get: if true;\n\n      // পুরো তালিকা দেখতে পারবে কমিটি (Moderator সহ)\n      allow list: if isStaff();\n\n      // যে কেউ নতুন আবেদন জমা দিতে পারবে (অবস্থা \"submitted\", সিদ্ধান্তের ঘর ফাঁকা)\n      allow create: if request.resource.data.id == id\n        &amp;&amp; request.resource.data.status == 'submitted'\n        &amp;&amp; request.resource.data.reason == ''\n        &amp;&amp; request.resource.data.name is string\n        &amp;&amp; request.resource.data.name.size() &gt; 0\n        &amp;&amp; request.resource.data.name.size() &lt; 150\n        &amp;&amp; request.resource.data.mobile is string\n        &amp;&amp; request.resource.data.mobile.size() &lt; 25\n        &amp;&amp; request.resource.data.keys().size() &lt; 30\n        &amp;&amp; !('decidedBy' in request.resource.data);\n\n      // Moderator / Admin / Super Admin অবস্থা বদলাতে পারবে, শুধু এই ঘরগুলো\n      allow update: if isStaff()\n        &amp;&amp; request.resource.data.status in ['submitted', 'under_review', 'approved', 'rejected']\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()\n          .hasOnly(['status', 'reason', 'decidedBy', 'decidedByEmail', 'decidedRole', 'decidedAt']);\n\n      // মুছতে পারবে সব কমিটি সদস্য (Moderator সহ)\n      allow delete: if isStaff();\n    }\n\n    // আলোকিত সমাজের আবেদন নম্বর গণনা\n    match /meta/alsCounter {\n      allow get: if true;\n      allow create: if request.resource.data.n == 1;\n      allow update: if request.resource.data.n == resource.data.n + 1;\n    }\n\n\n    // ---------- ফান্ড (অনুদান): শুধু Super Admin ----------\n\n    match /donations/{id} {\n      allow read, write: if isSuper();\n    }\n\n\n    // ---------- History ----------\n    // নতুন লাইন লিখতে পারবে সব কমিটি (নিজের কাজের হিসাবের জন্য),\n    // পড়া, বদলানো, মোছা শুধু Super Admin।\n\n    match /history/{id} {\n      allow create: if isStaff();\n      allow read, update, delete: if isSuper();\n    }\n\n\n    // ---------- Admin / Moderator ম্যানেজমেন্ট: শুধু Super Admin ----------\n\n    match /admins/{uid} {\n\n      // প্রত্যেকে শুধু নিজের document পড়তে পারবে (লগইনে role জানার জন্য)\n      allow get: if signedIn()\n        &amp;&amp; (\n          request.auth.uid == uid\n          || isSuper()\n        );\n\n      allow list: if isSuper();\n\n      allow create, update, delete: if isSuper();\n    }\n\n\n    // ---------- Push Notification Tokens ----------\n\n    match /fcmTokens/{token} {\n\n      // Token client-side code নিজে পড়বে না; Cloud Function/Admin SDK Rules bypass করে।\n      allow read: if false;\n\n      // Document ID এবং token field একই হতে হবে।\n      allow create, update: if signedIn()\n        &amp;&amp; request.resource.data.keys()\n          .hasOnly([\n            'token',\n            'createdAt',\n            'updatedAt',\n            'platform',\n            'ua'\n          ])\n        &amp;&amp; request.resource.data.token is string\n        &amp;&amp; request.resource.data.token.size() > 0\n        &amp;&amp; request.resource.data.token == token;\n    }\n\n\n    // ---------- আবেদন নম্বর গণনা ----------\n\n    match /meta/counter {\n\n      allow read: if signedIn();\n\n      allow create: if signedIn()\n        &amp;&amp; request.resource.data.apps == 1;\n\n      allow update: if isStaff()\n        || (\n          signedIn()\n          &amp;&amp; request.resource.data.apps == resource.data.apps + 1\n        );\n    }\n\n\n    // ---------- বাকি সব বন্ধ ----------\n  }\n}"+'</pre><p class="small muted">ডেমো মোডে Rules লাগবে না, কারণ ডেটা এই ফোনেই থাকে।</p></section>';
   if(!list) list='<p class="muted">এখনো কোনো History নেই।</p>';
   return '<h3>History — কে কী করলো</h3><p class="small muted">প্রতিটি কাজ এখানে লেখা থাকবে — কে, কখন, কী করলো।</p><div class="stack tight">'+list+'</div>'+rules;
 }
@@ -1428,7 +1367,7 @@ function viewMyLoan(){
 
 var /* ================= MENU: সব ভিউ / রাউট ম্যাপিং - START ================= */
 /* View Routing: Maps route -> view function */
-VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,nasihat:viewNasihat,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls,nothipotro:viewNothipotro,muslim:function(){return window.MuslimView?window.MuslimView.html():'';}};
+VIEWS={home:viewHome,seba:viewSeba,apply:viewApply,beneficiaries:viewBen,committee:viewCommittee,donation:viewDonation,myloan:viewMyLoan,admin:viewAdmin,als:viewAls,nothipotro:viewNothipotro,muslim:function(){return window.MuslimView?window.MuslimView.html():'';}};
 function slipBn(n){return String(n==null?'':n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
 function slipMoney(n){var _n=Number(n);if(!isFinite(_n))return '৳০';return '৳'+slipBn(Math.round(_n).toLocaleString('en-IN'));}
 var BN_W=['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
@@ -1730,7 +1669,6 @@ document.addEventListener('click',function(e){
     case 'als-csv':alsCsv();break;
     case 'loantype':typeOpen=-1;renderSheet();draft.type=el.dataset.v;lastApp=null;step=1;location.hash='#apply';break;
     case 'applyGeneral':lastApp=null;step=1;location.hash='#apply';break;
-    case 'nasihatGoto':var _ng=document.getElementById(el.dataset.v);if(_ng)_ng.scrollIntoView({behavior:'smooth',block:'start'});break;
     case 'dotsMenu':var _dm=document.getElementById('dotsMenu');var _db=document.getElementById('dotsBtn');if(_dm){var _o=_dm.hidden;_dm.hidden=!_o;if(_db)_db.setAttribute('aria-expanded',_o?'true':'false');}break;
     case 'memOpen':openMemPopup(id);break;
     case 'memBio':if(!canManageCommittee()){toast('কমিটি ম্যানেজ শুধু Admin / Super Admin করতে পারবেন।');break;}var _mb=S.committee.find(function(x){return x.id===id;});var _bi=document.getElementById('mem-bio-'+id);if(_mb&&_bi){_mb.bio=_bi.value.trim();addHistory('committee_edit',_mb.name,'পরিচিতি বদলালেন');save();toast('পরিচিতি সেভ হয়েছে।');}break;
@@ -1744,10 +1682,6 @@ document.addEventListener('click',function(e){
     case 'fabToggle':var _fm=document.getElementById('fabMenu');var _fb=document.getElementById('fabBtn');if(_fm&&_fb){var _open=_fm.hidden;_fm.hidden=!_open;_fb.setAttribute('aria-expanded',_open?'true':'false');_fb.innerHTML=_open?'✕':'<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';}break;
     case 'theme':var _cur=document.documentElement.getAttribute('data-theme');var _nxt=_cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',_nxt);try{localStorage.setItem('ahf-theme',_nxt);}catch(e){}el.setAttribute('aria-checked',_nxt==='dark'?'true':'false');break;
     case 'receipt':showReceipt(id,el.dataset.idx);break;
-    case 'nasihatFilter':nasihatFilter=el.dataset.v;render();break;
-    case 'nasihatEdit':nasihatEditId=id;adminTab='nasihat';render();window.scrollTo(0,0);break;
-    case 'nasihatCancel':nasihatEditId='';render();break;
-    case 'nasihatDel':if(!canDeleteNasihat()){toast('নসিহত মোছা শুধু Admin / Super Admin করতে পারবেন।');break;}if(pending==='nasihat'+id){var _nd=nasihatById(id);S.nasihats=S.nasihats.filter(function(x){return x.id!==id;});addHistory('nasihat_delete',_nd?_nd.title:id,'নসিহত মুছলেন');save();pending=null;toast('নসিহত মুছে ফেলা হয়েছে');}else{pending='nasihat'+id;}render();break;
     case 'nothiView':nothiOpen(id);break;
     case 'nothiPrint':nothiPrint(id);break;
     case 'nothiShare':nothiShare(id);break;
@@ -1887,19 +1821,6 @@ document.addEventListener('submit',function(e){
   if(f==='adminfb'){fbAdminSubmit();return;}
   if(f==='adminLogin'){doAdminLogin();return;}
   if(f==='adminSetPw'){doAdminSetPw();return;}
-  if(f==='nasihat'){
-    var _t=document.getElementById('ns-title').value.trim(),_q=document.getElementById('ns-quote').value.trim(),_s=document.getElementById('ns-source').value.trim(),_b=document.getElementById('ns-body').value.trim(),_c=document.getElementById('ns-cat').value;
-    if(!_t||!_q){toast('শিরোনাম ও উক্তি লিখুন।');return;}
-    if(nasihatEditId){
-      var _e=nasihatById(nasihatEditId);
-      if(_e){_e.title=_t;_e.cat=_c;_e.quote=_q;_e.source=_s;_e.body=_b;_e.updatedAt=todayStr();addHistory('nasihat_edit',_t,'নসিহত এডিট করলেন');}
-      nasihatEditId='';
-    }else{
-      var _nn={id:'NS'+Date.now(),title:_t,cat:_c,quote:_q,source:_s,body:_b,by:curAdmin?curAdmin.name:'',byEmail:curAdmin?curAdmin.email:'',createdAt:todayStr()};
-      if(!Array.isArray(S.nasihats))S.nasihats=[];S.nasihats.unshift(_nn);addHistory('nasihat_add',_t,'নতুন নসিহত যোগ করলেন');
-    }
-    save();render();toast('নসিহত সেভ হয়েছে। সবার ফোনে চলে যাবে।');return;
-  }
   if(f==='nothipotro'){
     var _tt=document.getElementById('nt-title').value.trim(),_dd=document.getElementById('nt-desc').value.trim(),_uu=document.getElementById('nt-url').value.trim(),_ac=document.getElementById('nt-active').checked;
     if(!_tt){toast('নথির নাম লিখুন।');return;}
@@ -2055,7 +1976,7 @@ function fbWatch(list,col,q,cb){
 }
 function fbDetach(){
   FB.unsubs.forEach(function(f){try{f();}catch(e){}});FB.unsubs=[];
-  ['apps','loans','donations','nasihats','nothipotro','admins','history','alsApps'].forEach(function(c){FB.sent[c]={};FB.loaded[c]=false;});
+  ['apps','loans','donations','nothipotro','admins','history','alsApps'].forEach(function(c){FB.sent[c]={};FB.loaded[c]=false;});
   if(FB.cfg&&typeof ALS_APPS!=='undefined')ALS_APPS=[];
 }
 function watchNotifs(){
@@ -2085,7 +2006,6 @@ function fbWatchAdmin(){
   fbWatch(FB.unsubs,'apps',FB.db.collection('apps'),function(a){S.apps=a.sort(function(x,y){return numId(y)-numId(x);});});
   fbWatch(FB.unsubs,'loans',FB.db.collection('loans'),function(a){S.loans=a.sort(function(x,y){return numId(x)-numId(y);});});
   if(isSuperRole())fbWatch(FB.unsubs,'donations',FB.db.collection('donations'),function(a){S.donations=a.sort(function(x,y){return (x.on<y.on)?1:(x.on>y.on?-1:numId(y)-numId(x));});});
-  fbWatch(FB.unsubs,'nasihats',FB.db.collection('nasihats'),function(a){if(a.length)S.nasihats=a;});
   fbWatch(FB.unsubs,'nothipotro',FB.db.collection('nothipotro'),function(a){if(a.length)S.nothipotro=a;});
   if(isSuperRole())fbWatch(FB.unsubs,'admins',FB.db.collection('admins'),function(a){if(a.length)S.admins=a;});
   fbWatch(FB.unsubs,'alsApps',FB.db.collection('alsApps'),function(a){ALS_APPS=a.sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0);});});
@@ -2109,7 +2029,6 @@ function fbSave(){
     push('apps',S.apps,false);
     push('loans',S.loans,false);
     if(isSuperRole())push('donations',S.donations,true);
-    push('nasihats',S.nasihats,true);
     push('nothipotro',S.nothipotro,true);
     if(isSuperRole())push('admins',S.admins,true);
     if(isSuperRole())push('history',S.history.slice(0,100),true);
@@ -2744,8 +2663,8 @@ if ('serviceWorker' in navigator) {
   function muslimHTML(){
     return ''+
     '<div class="muslim-wrap" data-muslim-view>'+
-      '<div class="muslim-topbar"><span class="muslim-date" id="muslimDate">'+bnDate(new Date())+'</span><span class="muslim-weather-pill" id="muslimWeatherPill">🌇 বিকাল • 29°C</span></div>'+
-      '<div class="muslim-hero" id="muslimHero" data-weather="asr" data-bg="asr"><div class="muslim-hero-sun" id="muslimHeroSun">🌇</div>'+
+      '<div class="muslim-hero" id="muslimHero" data-weather="asr" data-bg="asr">'+
+        '<div class="muslim-hero-top"><span class="muslim-hero-chip" id="muslimWeatherPill"><span class="ic">🌇</span>29°C</span><span class="muslim-hero-chip" id="muslimDate">'+bnDate(new Date())+'</span></div>'+
         '<div class="muslim-arc-wrap"><svg class="muslim-arc-svg" viewBox="0 0 260 150"><path d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="10" stroke-linecap="round"/><path id="muslimArcProg" d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="#0B6B3A" stroke-width="10" stroke-linecap="round" stroke-dasharray="345" stroke-dashoffset="120"/></svg>'+
         '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-label">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
         '<div class="muslim-meta">'+
@@ -2784,7 +2703,7 @@ if ('serviceWorker' in navigator) {
     pr.forEach(function(p){
       var isActive = (p.key===cur.p.key);
       var dot = isActive?'✓':'';
-      html += '<div class="muslim-prayer-row'+(isActive?' active':'')+'"><span class="muslim-p-ic">'+prayerIcon(p.key)+'</span><span><span class="muslim-p-name">'+p.name+'</span><br><span class="muslim-p-sub">'+p.en+'</span></span><span class="muslim-p-time">'+range12(p.start,p.end)+'</span><span class="muslim-p-dot">'+dot+'</span></div>';
+      html += '<div class="muslim-prayer-row'+(isActive?' active':'')+'"><span class="muslim-p-ic">'+prayerIcon(p.key)+'</span><span><span class="muslim-p-name">'+p.name+'</span></span><span class="muslim-p-time">'+range12(p.start,p.end)+'</span><span class="muslim-p-dot">'+dot+'</span></div>';
     });
     list.innerHTML = html;
   }
@@ -2794,8 +2713,7 @@ if ('serviceWorker' in navigator) {
     var hero = document.getElementById('muslimHero');
     var w = getWeather(cur.p.key);
     if(hero){ hero.setAttribute('data-weather', w.w); applyMuslimBg(hero, cur.p.key); }
-    var sun = document.getElementById('muslimHeroSun'); if(sun) sun.textContent = w.icon;
-    var pill = document.getElementById('muslimWeatherPill'); if(pill) pill.textContent = w.icon+' এখন '+cur.p.name+' চলছে • '+w.label+' • '+w.temp;
+    var pill = document.getElementById('muslimWeatherPill'); if(pill) pill.innerHTML = '<span class="ic">'+w.icon+'</span>'+w.temp;
     var nm = document.getElementById('muslimCurrentName'); if(nm) nm.textContent = cur.p.name;
     var cd = document.getElementById('muslimCountdown');
     if(cd){
