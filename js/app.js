@@ -2578,6 +2578,9 @@ if ('serviceWorker' in navigator) {
   }
 
   var muslimSelectedDate = new Date();
+  var muslimCalViewY = new Date().getFullYear();
+  var muslimCalViewM = new Date().getMonth();
+  var muslimCalShareDate = null;
   var muslimLocName = 'Dhaka';
   var muslimLocLatLng = '';
   var muslimAlarmOn = true;
@@ -2751,29 +2754,194 @@ if ('serviceWorker' in navigator) {
       }
     }
   }
+  function bnCal(s){ return String(s==null?'':s).replace(/[0-9]/g, function(d){ return String.fromCharCode(0x09E6 + parseInt(d,10)); }); }
+  function fmtTimeBn(s){ var a=s.split(':'); var h=parseInt(a[0],10), m=a[1]; var hh=((h%12)||12); return bnCal(String(hh).padStart(2,'0')+':'+m); }
+  function fmtTimeBn24(s){ var a=s.split(':'); return bnCal(a[0]+':'+a[1]); }
+  function addMin(s, k){ var m=toMin(s)+k; m=((m%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
+  function calHijri(date){
+    var hijriMonths=['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জুমাদাল উলা','জুমাদাল আখিরাহ','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
+    var hijriLens=[30,29,30,29,30,30,29,30,29,30,29,30];
+    var anchor=new Date(2026,11,1);
+    var diff=Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-anchor)/86400000);
+    var day=20, mi=5, yr=1448;
+    if(diff>=0){ for(var i=0;i<diff;i++){ day++; if(day>hijriLens[mi]){ day=1; mi++; if(mi>=12){ mi=0; yr++; } } } }
+    else { for(var j=0;j<-diff;j++){ day--; if(day<1){ mi--; if(mi<0){ mi=11; yr--; } day=hijriLens[mi]; } } }
+    return {day:day, month:hijriMonths[mi], year:yr, text: bnCal(day)+' '+hijriMonths[mi]+', '+bnCal(yr)};
+  }
+  function calBengali(date){
+    var bnMonths=['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
+    var bnLens=[31,31,31,31,31,30,30,30,30,30,30,30];
+    var anchor=new Date(2026,11,1);
+    var diff=Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-anchor)/86400000);
+    var day=16, mi=7, yr=1433;
+    if(diff>=0){ for(var i=0;i<diff;i++){ day++; if(day>bnLens[mi]){ day=1; mi++; if(mi>=12){ mi=0; yr++; } } } }
+    else { for(var j=0;j<-diff;j++){ day--; if(day<1){ mi--; if(mi<0){ mi=11; yr--; } day=bnLens[mi]; } } }
+    return {day:day, month:bnMonths[mi], year:yr, text: bnCal(day)+' '+bnMonths[mi]+', '+bnCal(yr)};
+  }
+  function calPrayerFor(date){
+    var fajrBase=['05:20','05:15','05:05','04:50','04:30','04:15','04:20','04:30','04:40','04:55','05:05','05:06'];
+    var maghribBase=['17:30','17:50','18:05','18:20','18:35','18:50','18:55','18:45','18:25','18:05','17:40','17:12'];
+    var m=date.getMonth(), d=date.getDate();
+    var fajr=fajrBase[m], maghrib=maghribBase[m];
+    // দিন অনুযায়ী ১ মিনিট করে সামান্য শিফট (ডিসেম্বরে ডেমোর মতো)
+    if(m===11){ fajr=addMin('05:06', d-6); maghrib=addMin('17:12', d-6); }
+    var dhuhr=addMin('11:54', (m===11? (d-6):0));
+    if(m!==11) dhuhr='12:02';
+    var asr=addMin(maghrib, -96);
+    var isha=addMin(maghrib, 80);
+    var sunrise=addMin(fajr, 81);
+    var sunset=maghrib;
+    var sehri=fajr, iftar=maghrib;
+    var isFri=date.getDay()===5;
+    return {
+      fajr:fajr, dhuhr:dhuhr, asr:asr, maghrib:maghrib, isha:isha,
+      sunrise:sunrise, sunset:sunset, sehri:sehri, iftar:iftar,
+      isFri:isFri,
+      ranges:[
+        {name:'ফজর', start:fajr, end:addMin(sunrise,-1)},
+        {name:isFri?'জুমা':'যোহর', start:dhuhr, end:addMin(asr,-1)},
+        {name:'আসর', start:asr, end:addMin(maghrib,-1)},
+        {name:'মাগরিব', start:maghrib, end:addMin(isha,-1)},
+        {name:'এশা', start:isha, end:addMin(fajr,-1)}
+      ],
+      prohibited:[
+        {label:'সকাল', time: fmtTimeBn(sunrise)+' - '+fmtTimeBn(addMin(sunrise,15))},
+        {label:'দুপুর', time: fmtTimeBn(addMin(dhuhr,-9))+' - '+fmtTimeBn(addMin(dhuhr,-1))},
+        {label:'সন্ধ্যা', time: fmtTimeBn(addMin(maghrib,-15))+' - '+fmtTimeBn(addMin(maghrib,-1))}
+      ]
+    };
+  }
+  function calDayCard(date, isToday, isPinned){
+    var pr=calPrayerFor(date);
+    var hj=calHijri(date), bg=calBengali(date);
+    var days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+    var monthsBn=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    var dayName=days[date.getDay()];
+    var title=bnCal(date.getDate())+' '+monthsBn[date.getMonth()]+', '+bnCal(date.getFullYear())+' - '+dayName;
+    var key=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
+    var frBadge=pr.isFri?'<span class="ncal-juma">জুমা</span>':'';
+    var todayBadge=isToday?'<span class="ncal-today">আজ</span>':'';
+    var pinBadge=isPinned?'<span class="ncal-pin">আজ • '+bnCal(date.getDate())+' '+monthsBn[date.getMonth()]+'</span>':'';
+    var rangeHtml='';
+    pr.ranges.forEach(function(r){ rangeHtml+='<div class="ncal-range-row"><span>'+r.name+'</span><span>'+fmtTimeBn(r.start)+' - '+fmtTimeBn(r.end)+'</span></div>'; });
+    var prohibHtml='';
+    pr.prohibited.forEach(function(p){ prohibHtml+='<div class="ncal-pro-box"><span>'+p.label+'</span><b>'+p.time+'</b></div>'; });
+    return '<article class="ncal-card'+(isToday?' is-today':'')+(pr.isFri?' is-friday':'')+'" data-cal-date="'+key+'">'+
+      '<div class="ncal-head"><div><div class="ncal-title">'+title+'</div><div class="ncal-sub">'+hj.text+' • '+bg.text+'</div><div class="ncal-badges">'+frBadge+todayBadge+'</div></div>'+
+      '<button class="ncal-share" type="button" data-share="'+key+'" aria-label="শেয়ার">↗</button></div>'+
+      '<div class="ncal-pray5">'+
+        '<div class="ncal-pbox"><span>ফজর</span><b>'+fmtTimeBn(pr.fajr)+'</b></div>'+
+        '<div class="ncal-pbox"><span>'+(pr.isFri?'জুমা':'যোহর')+'</span><b>'+fmtTimeBn(pr.dhuhr)+'</b></div>'+
+        '<div class="ncal-pbox"><span>আসর</span><b>'+fmtTimeBn(pr.asr)+'</b></div>'+
+        '<div class="ncal-pbox hl"><span>মাগরিব</span><b>'+fmtTimeBn(pr.maghrib)+'</b></div>'+
+        '<div class="ncal-pbox"><span>এশা</span><b>'+fmtTimeBn(pr.isha)+'</b></div>'+
+      '</div>'+
+      '<div class="ncal-sec-title"><b>নামাজ</b><span>শুরু • শেষ</span></div>'+
+      '<div class="ncal-range">'+rangeHtml+'</div>'+
+      '<div class="ncal-grid4">'+
+        '<div class="ncal-mini"><span>সূর্যোদয়</span><b>'+fmtTimeBn(pr.sunrise)+'</b></div>'+
+        '<div class="ncal-mini"><span>সূর্যাস্ত</span><b>'+fmtTimeBn(pr.sunset)+'</b></div>'+
+        '<div class="ncal-mini"><span>সেহরি</span><b>'+fmtTimeBn(pr.sehri)+'</b></div>'+
+        '<div class="ncal-mini hl"><span>ইফতার</span><b>'+fmtTimeBn(pr.iftar)+'</b></div>'+
+      '</div>'+
+      '<div class="ncal-sec-title"><b>নামাজের নিষিদ্ধ সময়</b></div>'+
+      '<div class="ncal-pro">'+prohibHtml+'</div>'+
+    '</article>';
+  }
+  function calShareText(date){
+    var pr=calPrayerFor(date); var hj=calHijri(date), bg=calBengali(date);
+    var days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+    var monthsBn=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    return bnCal(date.getDate())+' '+monthsBn[date.getMonth()]+', '+bnCal(date.getFullYear())+' - '+days[date.getDay()]+' | '+hj.text+' • '+bg.text+' | ফজর '+fmtTimeBn(pr.fajr)+', যোহর '+fmtTimeBn(pr.dhuhr)+', আসর '+fmtTimeBn(pr.asr)+', মাগরিব '+fmtTimeBn(pr.maghrib)+', এশা '+fmtTimeBn(pr.isha)+' | সেহরি '+fmtTimeBn(pr.sehri)+', ইফতার '+fmtTimeBn(pr.iftar)+' | আল হাসানা ফাউন্ডেশন';
+  }
+  function openCalShare(date){
+    muslimCalShareDate=date;
+    var old=document.getElementById('ncalShareSheet');
+    if(old) old.remove();
+    var txt=calShareText(date);
+    var sheet=document.createElement('div');
+    sheet.id='ncalShareSheet'; sheet.className='ncal-sheet';
+    sheet.innerHTML='<div class="ncal-sheet-box"><div class="ncal-sheet-head"><b>এই তারিখ শেয়ার করো</b><button type="button" id="ncalShareClose">✕</button></div><p class="ncal-share-text">'+txt+'</p><div class="ncal-share-btns"><a target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(location.href)+'&quote='+encodeURIComponent(txt)+'">Messenger / Facebook</a><button type="button" id="ncalCopyBtn">কপি করো</button><button type="button" id="ncalNativeBtn">ফোনের শেয়ার</button></div></div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener('click', function(e){ if(e.target===sheet) sheet.remove(); });
+    var c=sheet.querySelector('#ncalShareClose'); if(c) c.addEventListener('click', function(){ sheet.remove(); });
+    var cp=sheet.querySelector('#ncalCopyBtn'); if(cp) cp.addEventListener('click', function(){ try{ if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ cp.textContent='কপি হয়েছে ✓'; }); else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); cp.textContent='কপি হয়েছে ✓'; } }catch(e){} });
+    var nb=sheet.querySelector('#ncalNativeBtn'); if(nb) nb.addEventListener('click', function(){ if(navigator.share){ navigator.share({text:txt}).catch(function(){}); } else { alert('এই ডিভাইসে ফোনের শেয়ার নেই, WhatsApp বা কপি ব্যবহার করো।'); } });
+  }
+  function openCalPicker(){
+    var old=document.getElementById('ncalPicker'); if(old) old.remove();
+    var monthsBn=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    var monthsEn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var pop=document.createElement('div'); pop.id='ncalPicker'; pop.className='ncal-sheet';
+    var mini='';
+    var y=muslimCalViewY, m=muslimCalViewM;
+    var first=new Date(y,m,1), daysIn=new Date(y,m+1,0).getDate();
+    var startOff=(first.getDay()+1)%7; // শনি থেকে শুরু
+    mini+='<div class="ncal-mini-head"><span>শনি</span><span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>বৃহ</span><span>শুক্র</span></div><div class="ncal-mini-grid">';
+    for(var i=0;i<startOff;i++) mini+='<span></span>';
+    var today=new Date();
+    for(var d=1; d<=daysIn; d++){
+      var dt=new Date(y,m,d);
+      var cls='ncal-mini-cell';
+      if(dt.toDateString()===today.toDateString()) cls+=' today';
+      if(dt.getDay()===5) cls+=' friday';
+      mini+='<button type="button" class="'+cls+'" data-pick="'+d+'">'+bnCal(d)+'</button>';
+    }
+    mini+='</div>';
+    var monthOpts=''; monthsEn.forEach(function(en, idx){ monthOpts+='<button type="button" data-month="'+idx+'" class="'+(idx===m?'active':'')+'">'+monthsBn[idx]+' • '+en+'</button>'; });
+    var yearOpts=''; [2024,2025,2026,2027,2028,2029,2030].forEach(function(yy){ yearOpts+='<button type="button" data-year="'+yy+'" class="'+(yy===y?'active':'')+'">'+bnCal(yy)+'</button>'; });
+    pop.innerHTML='<div class="ncal-picker-box"><div class="ncal-sheet-head"><b>তারিখ বাছুন</b><button type="button" id="ncalPickerClose">✕</button></div>'+
+      '<div class="ncal-picker-selects"><div><label>মাস</label><button type="button" class="ncal-select-btn" id="ncalMonthBtn">'+monthsBn[m]+' ▾</button><div class="ncal-drop" id="ncalMonthDrop" hidden>'+monthOpts+'</div></div>'+
+      '<div><label>সাল</label><button type="button" class="ncal-select-btn" id="ncalYearBtn">'+bnCal(y)+' ▾</button><div class="ncal-drop" id="ncalYearDrop" hidden>'+yearOpts+'</div></div></div>'+
+      mini+
+      '<div class="ncal-picker-foot"><button type="button" id="ncalGotoToday">আজকের দিন</button><button type="button" id="ncalPickerDone">এই মাস দেখুন</button></div></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function(e){ if(e.target===pop) pop.remove(); });
+    pop.querySelector('#ncalPickerClose').addEventListener('click', function(){ pop.remove(); });
+    var mBtn=pop.querySelector('#ncalMonthBtn'), yBtn=pop.querySelector('#ncalYearBtn');
+    var mDrop=pop.querySelector('#ncalMonthDrop'), yDrop=pop.querySelector('#ncalYearDrop');
+    mBtn.addEventListener('click', function(){ mDrop.hidden=!mDrop.hidden; yDrop.hidden=true; });
+    yBtn.addEventListener('click', function(){ yDrop.hidden=!yDrop.hidden; mDrop.hidden=true; });
+    mDrop.querySelectorAll('[data-month]').forEach(function(b){ b.addEventListener('click', function(){ muslimCalViewM=parseInt(b.getAttribute('data-month'),10); pop.remove(); openCalPicker(); renderCalendar(); }); });
+    yDrop.querySelectorAll('[data-year]').forEach(function(b){ b.addEventListener('click', function(){ muslimCalViewY=parseInt(b.getAttribute('data-year'),10); pop.remove(); openCalPicker(); renderCalendar(); }); });
+    pop.querySelectorAll('[data-pick]').forEach(function(b){ b.addEventListener('click', function(){ var dd=parseInt(b.getAttribute('data-pick'),10); muslimSelectedDate=new Date(muslimCalViewY, muslimCalViewM, dd); pop.remove(); renderCalendar(); setTimeout(function(){ var el=document.querySelector('[data-cal-date="'+muslimCalViewY+'-'+(muslimCalViewM+1)+'-'+dd+'"]'); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1200); } renderPrayers(); tick(); },80); }); });
+    pop.querySelector('#ncalGotoToday').addEventListener('click', function(){ var t=new Date(); muslimCalViewY=t.getFullYear(); muslimCalViewM=t.getMonth(); muslimSelectedDate=new Date(t); pop.remove(); renderCalendar(); setTimeout(function(){ var el=document.querySelector('.ncal-card.is-today'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); renderPrayers(); tick(); },80); });
+    pop.querySelector('#ncalPickerDone').addEventListener('click', function(){ pop.remove(); renderCalendar(); });
+  }
   function renderCalendar(){
     var cal = document.getElementById('muslimCalendar');
     if(!cal) return;
-    var y = muslimSelectedDate.getFullYear(), m = muslimSelectedDate.getMonth();
-    var first = new Date(y,m,1), days = new Date(y,m+1,0).getDate();
-    var months=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-    var h='<div class="muslim-cal-head"><span>'+months[m]+' '+y+'</span><span>শুক্রবার সবুজ</span></div><div class="muslim-cal-grid"><span>শনি</span><span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>বৃহ</span><span>শুক্র</span>';
-    for(var i=0;i<first.getDay();i++) h+='<span></span>';
-    // শনি থেকে শুরু করার জন্য সহজ রাখছি: 1 তারিখ থেকে
-    for(var d=1;d<=days;d++){
+    var y = muslimCalViewY, m = muslimCalViewM;
+    var today = new Date();
+    var daysIn = new Date(y,m+1,0).getDate();
+    var monthsBn=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    var h='';
+    h+='<div class="ncal-top"><div><b>ক্যালেন্ডার</b><span>'+monthsBn[m]+' '+bnCal(y)+' • ঢাকা</span></div><button type="button" id="ncalPickerBtn" aria-label="তারিখ বাছুন" class="ncal-calbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><text x="12" y="18" text-anchor="middle" font-size="9" fill="currentColor" stroke="none" font-weight="700">'+bnCal(today.getDate())+'</text></svg></button></div>';
+    // পিন করা আজকের কার্ড
+    h+='<div class="ncal-pinned-label">আজ • '+bnCal(today.getDate())+' '+monthsBn[today.getMonth()]+'</div>';
+    h+=calDayCard(today, true, true);
+    h+='<div class="ncal-sec-title big"><b>'+monthsBn[m]+' '+bnCal(y)+' — সব দিন</b></div>';
+    for(var d=1; d<=daysIn; d++){
       var dt=new Date(y,m,d);
-      var cls='muslim-cal-cell';
-      if(dt.toDateString()===new Date().toDateString()) cls+=' today';
-      if(dt.getDay()===5) cls+=' friday';
-      if(dt.toDateString()===muslimSelectedDate.toDateString()) cls+=' selected';
-      h+='<span class="'+cls+'" data-day="'+d+'">'+d+'</span>';
+      var isT=dt.toDateString()===today.toDateString();
+      h+=calDayCard(dt, isT, false);
     }
-    h+='</div><p class="muslim-note" style="margin-top:10px">তারিখে ক্লিক করলে সেই দিনের জুমা / যোহর আর সেহরি-ইফতার বদলে যাবে।</p>';
     cal.innerHTML=h;
-    cal.querySelectorAll('[data-day]').forEach(function(el){
-      el.addEventListener('click', function(){
-        muslimSelectedDate=new Date(y,m,parseInt(el.getAttribute('data-day'),10));
-        renderCalendar(); renderPrayers(); tick();
+    var pb=cal.querySelector('#ncalPickerBtn'); if(pb) pb.addEventListener('click', openCalPicker);
+    cal.querySelectorAll('[data-share]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var parts=btn.getAttribute('data-share').split('-');
+        var dt=new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
+        openCalShare(dt);
+      });
+    });
+    // কার্ডে ক্লিক করলে ওই দিন সিলেক্ট হবে (শেয়ার বাটন ছাড়া)
+    cal.querySelectorAll('.ncal-card').forEach(function(card){
+      card.addEventListener('click', function(e){
+        if(e.target.closest('[data-share]')) return;
+        var parts=card.getAttribute('data-cal-date').split('-');
+        muslimSelectedDate=new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
+        renderPrayers(); tick();
         var panel=document.getElementById('muslimFeatPanel');
         if(panel && panel.querySelector('[data-ramadan-panel]')) openFeat('ramadan');
       });
