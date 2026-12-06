@@ -2856,7 +2856,6 @@ if ('serviceWorker' in navigator) {
         '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-name muslim-mq" id="muslimMq" role="img" aria-label="ইশরাক ও চাশত"><span>ইশরাক</span><span>চাশত</span></div><div class="muslim-arc-label" id="muslimArcLabel">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
         '<div class="muslim-meta">'+
           '<button class="muslim-pill" id="muslimLocBtn" type="button">📍 <span id="muslimLocName">'+muslimLocName+'</span> ▾</button>'+
-          '<button class="muslim-pill gps" id="muslimGpsBtn" type="button">◎ GPS</button>'+
         '</div>'+
         '<div class="muslim-loc-menu" id="muslimLocMenu" hidden><button type="button" data-loc="Dhaka" class="active">ঢাকা</button><button type="button" data-loc="Chattogram">চট্টগ্রাম</button><button type="button" data-loc="Sylhet">সিলেট</button><button type="button" data-loc="Khulna">খুলনা</button><button type="button" data-loc="Rajshahi">রাজশাহী</button></div>'+
         '<div class="muslim-gps-info" id="muslimGpsInfo" hidden></div>'+
