@@ -179,7 +179,7 @@ function waLink(phone,msg){return 'https://wa.me/'+encodeURIComponent(toWa(phone
 function pill(st){var s=STATUS[st];return '<span class="pill '+s[1]+'">'+s[0]+'</span>';}
 
 var ICONS={
-  muslim:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17.5 3.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>',
+  muslim:'<path d="M22 12l-2.93 2.93 0 4.14-4.14 0L12 22l-2.93-2.93-4.14 0 0-4.14L2 12l2.93-2.93 0-4.14 4.14 0L12 2l2.93 2.93 4.14 0 0 4.14z"/><path d="M13.9 7.2a5 5 0 1 0 3.3 7.6 4 4 0 0 1-3.3-7.6z"/><path d="M16 9l.4.9.95.13-.7.68.17.95L16 11.1l-.82.46.17-.95-.7-.68.95-.13z" stroke-width=".9"/>',
   home:'<path class="ic ic-h1" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline class="ic ic-h2" points="9 22 9 12 15 12 15 22"/>',
   seba:'<rect class="ic ic-s1" width="7" height="7" x="3" y="3" rx="1.5"/><rect class="ic ic-s2" width="7" height="7" x="14" y="3" rx="1.5"/><rect class="ic ic-s3" width="7" height="7" x="14" y="14" rx="1.5"/><rect class="ic ic-s4" width="7" height="7" x="3" y="14" rx="1.5"/>',
   apply:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -195,7 +195,10 @@ var TABS=[['home','হোম'],['seba','আমাদের সেবা'],['musl
 
 function renderNav(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
-    return '<a class="tab" href="#'+t[0]+'"'+(route===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg><span>'+t[1]+'</span></a>';
+    var svg='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg>';
+    /* মাঝের "মুসলিম" মোবাইলে বারের ওপরে উঠে গোল বাটন হয় (CSS-এ), তাই আইকন .orb-এ মোড়ানো */
+    if(t[0]==='muslim') return '<a class="tab tab-mid" href="#'+t[0]+'"'+(route===t[0]?' aria-current="page"':'')+'><span class="orb">'+svg+'</span><span>'+t[1]+'</span></a>';
+    return '<a class="tab" href="#'+t[0]+'"'+(route===t[0]?' aria-current="page"':'')+'>'+svg+'<span>'+t[1]+'</span></a>';
   }).join('');
 }
 
