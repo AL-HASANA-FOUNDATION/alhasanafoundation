@@ -840,6 +840,41 @@ html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-t
 @keyframes muslimMq{0%{transform:translateX(110%)}8%{transform:translateX(0)}45%{transform:translateX(0)}53%{transform:translateX(-110%)}53.01%,100%{transform:translateX(110%)}}
 .muslim-hero[data-mq] #muslimCurrentName{display:none}
 .muslim-hero[data-mq] .muslim-mq{display:block}
+/* ===== Location স্ক্রিন (GPS / জেলা বাছাই / Save) ===== */
+.mls{position:fixed;inset:0;z-index:9999;background:#121A17;color:#E8F0EC;display:flex;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.mls-view{display:flex;flex-direction:column;flex:1;width:100%;max-width:520px;margin:0 auto}
+.mls-view[hidden]{display:none!important}
+.mls-bar{display:flex;align-items:center;gap:12px;padding:16px;font-size:1.25rem;font-weight:600}
+.mls-bar button{background:none;border:0;color:inherit;font-size:1.5rem;cursor:pointer;padding:2px 8px;line-height:1}
+.mls-body{background:#1A2420;flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.mls-body h2{margin:0;font-size:1.1rem}
+.mls-body p{margin:0;color:#A9BBB2;font-size:.88rem}
+.mls-map{position:relative;height:210px;border-radius:14px;overflow:hidden;background:#0F1B17;border:1px solid #243530;isolation:isolate}
+#mlsMapEl{position:absolute;inset:0}
+.mls-maplabel{position:absolute;right:10px;bottom:22px;z-index:1000;text-align:right;font-weight:700;font-size:1.05rem;line-height:1.2;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;pointer-events:none}
+.mls-maplabel small{display:block;font-weight:500;font-size:.72rem;color:#C8D6CE}
+.mls-mapfail{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:#A9BBB2;font-size:.85rem}
+.mls-mapfail[hidden]{display:none}
+.mls-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#1F2B26;border:1px solid transparent;color:inherit;border-radius:14px;padding:14px;cursor:pointer;font:inherit}
+.mls-opt.green{border-color:#1E7A55;background:#1B2A24}
+.mls-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:1.2rem}
+.mls-opt b{display:block;font-size:1rem}
+.mls-opt small{color:#A9BBB2;font-size:.82rem;display:block}
+.mls-go{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#0F1815;display:grid;place-items:center;flex:none}
+.mls-or{display:flex;align-items:center;gap:12px;color:#A9BBB2;font-size:.88rem}
+.mls-or::before,.mls-or::after{content:"";flex:1;height:1px;background:#2C3C35}
+.mls-status{font-size:.82rem;color:#A9BBB2;min-height:1.3em}
+.mls-save{margin:6px 16px 18px;background:#0A9A63;color:#fff;border:0;border-radius:999px;padding:15px;font:inherit;font-size:1.05rem;font-weight:600;cursor:pointer}
+.mls-search{width:100%;background:#1F2B26;border:1px solid #2C3C35;color:inherit;border-radius:12px;padding:12px 14px;font:inherit}
+.mls-clist{display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.mls-divn{font-size:.72rem;letter-spacing:.06em;color:#7F9489;padding:10px 4px 4px}
+.mls-city{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;padding:11px 8px;border-radius:10px;cursor:pointer;text-align:left}
+.mls-city small{color:#8FA399;margin-left:auto}
+.mls-city:hover,.mls-city.sel{background:#22302A}
+.mls-city.sel::after{content:"✓";color:#3FCB8A}
+.mls-none{padding:12px 4px}
+.mls-opt:focus-visible,.mls-save:focus-visible,.mls-city:focus-visible,.mls-bar button:focus-visible{outline:2px solid #3FCB8A;outline-offset:2px}
+.mls-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10000;background:#0A9A63;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.muslim-mq span{animation:none}.muslim-hero[data-mq] .muslim-mq{display:none}.muslim-hero[data-mq] #muslimCurrentName{display:block}}
 .muslim-countdown{font-size:1.65rem;font-weight:800;letter-spacing:.04em;margin-top:2px;font-variant-numeric:tabular-nums}
 .muslim-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:10px}
