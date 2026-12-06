@@ -2585,6 +2585,172 @@ if ('serviceWorker' in navigator) {
   var muslimCalShareDate = null;
   var muslimLocName = 'Dhaka';
   var muslimLocLatLng = '';
+
+  /* ===== লোকেশন ও নামাজের সময় =====
+     সময় ফোনেই হিসাব হয় (সূর্যের অবস্থান থেকে, ইন্টারনেট ছাড়াই)।
+     পদ্ধতি: Karachi (ফজর ১৮°, এশা ১৮°), আসর: হানাফি (ছায়া ২ গুণ)।
+     লোকেশন বাছাই: GPS অথবা ৬৪ জেলা; Save দিলে localStorage-এ থাকে। */
+  var MUSLIM_DISTRICTS=[
+    ['ঢাকা','Dhaka',23.81,90.41,'ঢাকা'],['গাজীপুর','Gazipur',24.00,90.42,'ঢাকা'],['নারায়ণগঞ্জ','Narayanganj',23.63,90.50,'ঢাকা'],['নরসিংদী','Narsingdi',23.92,90.72,'ঢাকা'],['মানিকগঞ্জ','Manikganj',23.86,90.00,'ঢাকা'],['মুন্সিগঞ্জ','Munshiganj',23.55,90.53,'ঢাকা'],['টাঙ্গাইল','Tangail',24.25,89.92,'ঢাকা'],['কিশোরগঞ্জ','Kishoreganj',24.43,90.78,'ঢাকা'],['ফরিদপুর','Faridpur',23.60,89.84,'ঢাকা'],['রাজবাড়ী','Rajbari',23.76,89.64,'ঢাকা'],['গোপালগঞ্জ','Gopalganj',23.01,89.83,'ঢাকা'],['মাদারীপুর','Madaripur',23.17,90.20,'ঢাকা'],['শরীয়তপুর','Shariatpur',23.24,90.43,'ঢাকা'],
+    ['চট্টগ্রাম','Chattogram',22.36,91.78,'চট্টগ্রাম'],['কক্সবাজার',"Cox's Bazar",21.43,92.01,'চট্টগ্রাম'],['কুমিল্লা','Cumilla',23.46,91.18,'চট্টগ্রাম'],['ফেনী','Feni',23.02,91.40,'চট্টগ্রাম'],['ব্রাহ্মণবাড়িয়া','Brahmanbaria',23.96,91.11,'চট্টগ্রাম'],['চাঁদপুর','Chandpur',23.23,90.67,'চট্টগ্রাম'],['লক্ষ্মীপুর','Lakshmipur',22.94,90.84,'চট্টগ্রাম'],['নোয়াখালী','Noakhali',22.87,91.10,'চট্টগ্রাম'],['খাগড়াছড়ি','Khagrachhari',23.12,91.98,'চট্টগ্রাম'],['রাঙ্গামাটি','Rangamati',22.65,92.17,'চট্টগ্রাম'],['বান্দরবান','Bandarban',22.20,92.22,'চট্টগ্রাম'],
+    ['রাজশাহী','Rajshahi',24.37,88.60,'রাজশাহী'],['বগুড়া','Bogura',24.85,89.37,'রাজশাহী'],['জয়পুরহাট','Joypurhat',25.10,89.02,'রাজশাহী'],['নওগাঁ','Naogaon',24.80,88.94,'রাজশাহী'],['নাটোর','Natore',24.41,89.00,'রাজশাহী'],['চাঁপাইনবাবগঞ্জ','Chapainawabganj',24.60,88.28,'রাজশাহী'],['পাবনা','Pabna',24.00,89.25,'রাজশাহী'],['সিরাজগঞ্জ','Sirajganj',24.45,89.70,'রাজশাহী'],
+    ['খুলনা','Khulna',22.82,89.55,'খুলনা'],['বাগেরহাট','Bagerhat',22.66,89.79,'খুলনা'],['চুয়াডাঙ্গা','Chuadanga',23.64,88.84,'খুলনা'],['যশোর','Jashore',23.17,89.21,'খুলনা'],['ঝিনাইদহ','Jhenaidah',23.54,89.17,'খুলনা'],['কুষ্টিয়া','Kushtia',23.90,89.12,'খুলনা'],['মাগুরা','Magura',23.49,89.42,'খুলনা'],['মেহেরপুর','Meherpur',23.76,88.63,'খুলনা'],['নড়াইল','Narail',23.17,89.50,'খুলনা'],['সাতক্ষীরা','Satkhira',22.72,89.07,'খুলনা'],
+    ['বরিশাল','Barishal',22.70,90.37,'বরিশাল'],['বরগুনা','Barguna',22.15,90.13,'বরিশাল'],['ভোলা','Bhola',22.69,90.65,'বরিশাল'],['ঝালকাঠি','Jhalokati',22.64,90.20,'বরিশাল'],['পটুয়াখালী','Patuakhali',22.36,90.33,'বরিশাল'],['পিরোজপুর','Pirojpur',22.58,89.97,'বরিশাল'],
+    ['সিলেট','Sylhet',24.90,91.87,'সিলেট'],['হবিগঞ্জ','Habiganj',24.38,91.42,'সিলেট'],['মৌলভীবাজার','Moulvibazar',24.48,91.77,'সিলেট'],['সুনামগঞ্জ','Sunamganj',25.07,91.40,'সিলেট'],
+    ['রংপুর','Rangpur',25.75,89.25,'রংপুর'],['দিনাজপুর','Dinajpur',25.63,88.64,'রংপুর'],['গাইবান্ধা','Gaibandha',25.33,89.53,'রংপুর'],['কুড়িগ্রাম','Kurigram',25.81,89.64,'রংপুর'],['লালমনিরহাট','Lalmonirhat',25.99,89.28,'রংপুর'],['নীলফামারী','Nilphamari',25.93,88.86,'রংপুর'],['পঞ্চগড়','Panchagarh',26.34,88.55,'রংপুর'],['ঠাকুরগাঁও','Thakurgaon',26.03,88.47,'রংপুর'],
+    ['ময়মনসিংহ','Mymensingh',24.75,90.40,'ময়মনসিংহ'],['জামালপুর','Jamalpur',24.92,89.94,'ময়মনসিংহ'],['নেত্রকোনা','Netrokona',24.87,90.73,'ময়মনসিংহ'],['শেরপুর','Sherpur',25.02,90.02,'ময়মনসিংহ']
+  ];
+  var muslimLoc = {name:'ঢাকা', en:'Dhaka', lat:23.81, lng:90.41, gps:false};
+  try{
+    var _sl = JSON.parse(localStorage.getItem('muslimLoc')||'null');
+    if(_sl && typeof _sl.lat==='number' && typeof _sl.lng==='number' && _sl.name){ muslimLoc = _sl; }
+  }catch(e){}
+  muslimLocName = muslimLoc.name;
+
+  function hhmm(m){ m=((Math.round(m)%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
+  var _solarCache = {};
+  // দিনের মিনিটে (০–১৪৩৯) ফজর, সূর্যোদয়, যোহর, আসর, মাগরিব, এশা
+  function solarMins(date){
+    var key = date.getFullYear()+'-'+date.getMonth()+'-'+date.getDate()+'|'+muslimLoc.lat+'|'+muslimLoc.lng;
+    if(_solarCache[key]) return _solarCache[key];
+    var R=Math.PI/180, G=180/Math.PI, y=date.getFullYear();
+    var doy = Math.floor((Date.UTC(y,date.getMonth(),date.getDate())-Date.UTC(y,0,0))/864e5);
+    var tz = -(new Date(y,date.getMonth(),date.getDate(),12)).getTimezoneOffset(); // ডিভাইসের টাইমজোন (মিনিট)
+    var g = 2*Math.PI/365*(doy-1);
+    var eq = 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+    var dec = 0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+    var noon = 720-4*muslimLoc.lng-eq+tz, phi = muslimLoc.lat*R;
+    function ha(alt){
+      var c=(Math.sin(alt*R)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec));
+      c=Math.max(-1,Math.min(1,c));
+      return Math.acos(c)*G*4;
+    }
+    var asrAlt = Math.atan(1/(2+Math.tan(Math.abs(phi-dec))))*G;
+    var r = Math.round;
+    var t = {fajr:r(noon-ha(-18)), sunrise:r(noon-ha(-0.833)), dhuhr:r(noon)+1, asr:r(noon+ha(asrAlt)), maghrib:r(noon+ha(-0.833))+1, isha:r(noon+ha(-18))};
+    _solarCache[key] = t;
+    return t;
+  }
+  function geoKm(a,b,c,d){
+    var R=Math.PI/180, dl=(c-a)*R, dn=(d-b)*R;
+    var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*R)*Math.cos(c*R)*Math.sin(dn/2)*Math.sin(dn/2);
+    return 12742*Math.asin(Math.sqrt(x));
+  }
+  function nearestDistrict(lat,lng){
+    var best=null, bd=1e9;
+    MUSLIM_DISTRICTS.forEach(function(c){ var d=geoKm(lat,lng,c[2],c[3]); if(d<bd){ bd=d; best=c; } });
+    return {c:best, km:bd};
+  }
+  // কিবলার দিক (উত্তর থেকে ঘড়ির কাঁটার দিকে ডিগ্রি) ও কাবার দূরত্ব
+  function qiblaDeg(){
+    var R=Math.PI/180, p1=muslimLoc.lat*R, p2=21.4225*R, dl=(39.8262-muslimLoc.lng)*R;
+    var y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+    return Math.round((Math.atan2(y,x)*180/Math.PI+360)%360);
+  }
+  function kaabaKm(){ return Math.round(geoKm(muslimLoc.lat,muslimLoc.lng,21.4225,39.8262)/10)*10; }
+  function sunHTML(date){
+    var t=solarMins(date), a=to12(hhmm(t.sunrise)), b=to12(hhmm(t.maghrib));
+    return 'Sunrise: <b>'+a.t+'</b> <span class="ampm">'+a.ap+'</span><span class="muslim-sun-sep">|</span>Sunset: <b>'+b.t+'</b> <span class="ampm pm">'+b.ap+'</span>';
+  }
+
+  /* ===== "Location" স্ক্রিন: GPS / জেলা বাছাই / Save ===== */
+  function loadLeaflet(cb){
+    if(window.L){ cb(); return; }
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    var s=document.createElement('script'); s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload=function(){ cb(); }; s.onerror=function(){ cb(true); };
+    document.head.appendChild(s);
+  }
+  function openLocScreen(){
+    if(document.getElementById('muslimLocScr')) return;
+    var draft = {name:muslimLoc.name, en:muslimLoc.en, lat:muslimLoc.lat, lng:muslimLoc.lng, gps:!!muslimLoc.gps};
+    var map=null, marker=null;
+    var scr=document.createElement('div'); scr.id='muslimLocScr'; scr.className='mls';
+    scr.setAttribute('role','dialog'); scr.setAttribute('aria-label','Location');
+    scr.innerHTML=
+      '<div class="mls-view" id="mlsMain">'+
+        '<div class="mls-bar"><button type="button" id="mlsClose" aria-label="পেছনে">←</button>Location</div>'+
+        '<div class="mls-body">'+
+          '<div><h2>Set location</h2><p>আপনার শহর ধরে নামাজ ও রোজার সঠিক সময় হিসাব করা হবে।</p></div>'+
+          '<div class="mls-map"><div id="mlsMapEl"></div><div class="mls-maplabel" id="mlsMapLabel"></div><div class="mls-mapfail" id="mlsMapFail" hidden>ম্যাপ লোড হয়নি (ইন্টারনেট নেই?)। তবুও লোকেশন বেছে Save করা যাবে।</div></div>'+
+          '<button type="button" class="mls-opt" id="mlsGps"><span class="mls-ic">◎</span><span><b>Set GPS Location</b><small>আপনার লোকেশন অনুযায়ী নামাজের সময় দেখাব</small></span></button>'+
+          '<div class="mls-status" id="mlsStatus" role="status"></div>'+
+          '<div class="mls-or">Or</div>'+
+          '<button type="button" class="mls-opt green" id="mlsCity"><span class="mls-ic">🌍</span><span><b>Choose city manually</b><small id="mlsCityLine"></small></span><span class="mls-go">→</span></button>'+
+        '</div>'+
+        '<button type="button" class="mls-save" id="mlsSave">Save</button>'+
+      '</div>'+
+      '<div class="mls-view" id="mlsCityV" hidden>'+
+        '<div class="mls-bar"><button type="button" id="mlsCityBack" aria-label="পেছনে">←</button>জেলা বাছুন</div>'+
+        '<div class="mls-body"><input class="mls-search" id="mlsQ" type="search" placeholder="জেলা খুঁজুন (যেমন: সিলেট)" aria-label="জেলা খুঁজুন"><div class="mls-clist" id="mlsList"></div></div>'+
+      '</div>';
+    document.body.appendChild(scr);
+    var prevOverflow=document.body.style.overflow; document.body.style.overflow='hidden';
+    function $(id){ return scr.querySelector('#'+id); }
+    function closeScr(){
+      try{ if(map) map.remove(); }catch(e){}
+      scr.remove(); document.body.style.overflow=prevOverflow;
+    }
+    function updateDraft(){
+      $('mlsMapLabel').innerHTML=draft.name+'<small>'+draft.en+'</small>';
+      $('mlsCityLine').textContent=draft.name+', বাংলাদেশ';
+      if(map && marker){ marker.setLatLng([draft.lat,draft.lng]); map.setView([draft.lat,draft.lng], draft.gps?13:11); }
+    }
+    function renderList(q){
+      q=(q||'').trim().toLowerCase(); var last='', h='';
+      MUSLIM_DISTRICTS.forEach(function(c,i){
+        if(q && c[0].indexOf(q)<0 && c[1].toLowerCase().indexOf(q)<0) return;
+        if(c[4]!==last){ h+='<div class="mls-divn">'+c[4]+' বিভাগ</div>'; last=c[4]; }
+        h+='<button type="button" class="mls-city'+(c[0]===draft.name&&!draft.gps?' sel':'')+'" data-i="'+i+'"><span>'+c[0]+'</span><small>'+c[1]+'</small></button>';
+      });
+      $('mlsList').innerHTML = h || '<p class="mls-none">কিছু পাওয়া যায়নি</p>';
+    }
+    $('mlsClose').onclick=closeScr;
+    $('mlsCity').onclick=function(){ $('mlsMain').hidden=true; $('mlsCityV').hidden=false; $('mlsQ').value=''; renderList(''); };
+    $('mlsCityBack').onclick=function(){ $('mlsCityV').hidden=true; $('mlsMain').hidden=false; if(map) setTimeout(function(){ map.invalidateSize(); },50); };
+    $('mlsQ').oninput=function(){ renderList(this.value); };
+    $('mlsList').onclick=function(e){
+      var b=e.target.closest('.mls-city'); if(!b) return;
+      var c=MUSLIM_DISTRICTS[+b.getAttribute('data-i')];
+      draft={name:c[0], en:c[1], lat:c[2], lng:c[3], gps:false};
+      $('mlsStatus').textContent='';
+      $('mlsCityV').hidden=true; $('mlsMain').hidden=false;
+      updateDraft(); if(map) setTimeout(function(){ map.invalidateSize(); updateDraft(); },50);
+    };
+    $('mlsGps').onclick=function(){
+      var st=$('mlsStatus');
+      if(!('geolocation' in navigator)){ st.textContent='এই ডিভাইসে GPS সাপোর্ট নেই। জেলা বেছে নিন।'; return; }
+      st.textContent='লোকেশন খোঁজা হচ্ছে…';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat=pos.coords.latitude, lng=pos.coords.longitude, n=nearestDistrict(lat,lng);
+        if(n.km<=120){ draft={name:n.c[0], en:n.c[1], lat:lat, lng:lng, gps:true}; }
+        else { draft={name:'আপনার লোকেশন', en:'Your location', lat:lat, lng:lng, gps:true}; }
+        st.textContent='GPS থেকে পাওয়া • Lat '+lat.toFixed(2)+', Lng '+lng.toFixed(2);
+        updateDraft();
+      }, function(err){
+        st.textContent = (err && err.code===1) ? 'লোকেশনের অনুমতি দেওয়া হয়নি। ফোনের সেটিংস থেকে চালু করুন, অথবা জেলা বেছে নিন।' : 'GPS পাওয়া যায়নি। জেলা বেছে নিন।';
+      }, {timeout:8000, maximumAge:60000});
+    };
+    $('mlsSave').onclick=function(){
+      muslimLoc={name:draft.name, en:draft.en, lat:draft.lat, lng:draft.lng, gps:draft.gps};
+      try{ localStorage.setItem('muslimLoc', JSON.stringify(muslimLoc)); }catch(e){}
+      muslimLocName=muslimLoc.name;
+      var nm=document.getElementById('muslimLocName'); if(nm) nm.textContent=muslimLocName;
+      var gi=document.getElementById('muslimGpsInfo'); if(gi) gi.hidden=true;
+      closeScr();
+      try{ tick(); }catch(e){}
+      var t=document.createElement('div'); t.className='mls-toast'; t.textContent=muslimLoc.name+' লোকেশন সংরক্ষিত হয়েছে';
+      document.body.appendChild(t); setTimeout(function(){ t.remove(); },2200);
+    };
+    updateDraft();
+    loadLeaflet(function(err){
+      if(err || !window.L || !document.getElementById('mlsMapEl')){ var f=document.getElementById('mlsMapFail'); if(f) f.hidden=false; return; }
+      map=L.map('mlsMapEl',{zoomControl:true}).setView([draft.lat,draft.lng], draft.gps?13:11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
+      marker=L.marker([draft.lat,draft.lng]).addTo(map);
+      setTimeout(function(){ if(map) map.invalidateSize(); },80);
+    });
+  }
   // প্রতি ওয়াক্তের অ্যালার্ম (ফোনে মনে থাকে; ডিফল্ট সব চালু)
   var muslimAlarms = {};
   try{ muslimAlarms = JSON.parse(localStorage.getItem('muslimAlarms')||'{}') || {}; }catch(e){ muslimAlarms = {}; }
@@ -2624,12 +2790,13 @@ if ('serviceWorker' in navigator) {
   }
   function getPrayers(date){
     var isFri = date.getDay()===5;
+    var t = solarMins(date);
     return [
-      {key:'fajr', name:'ফজর', en:'Fajr', start:'05:05', end:'06:25', icon:'🌅'},
-      {key:isFri?'juma':'dhuhr', name:isFri?'জুমা':'যোহর', en:isFri?'Juma':'Dhuhr', start:'11:53', end:'15:35', icon:isFri?'🕌':'☀️'},
-      {key:'asr', name:'আসর', en:'Asr', start:'15:36', end:'17:10', icon:'🌇'},
-      {key:'maghrib', name:'মাগরিব', en:'Maghrib', start:'17:11', end:'18:31', icon:'🌆'},
-      {key:'isha', name:'এশা', en:'Isha', start:'18:32', end:'05:06', icon:'🌙'}
+      {key:'fajr', name:'ফজর', en:'Fajr', start:hhmm(t.fajr), end:hhmm(t.sunrise-1), icon:'🌅'},
+      {key:isFri?'juma':'dhuhr', name:isFri?'জুমা':'যোহর', en:isFri?'Juma':'Dhuhr', start:hhmm(t.dhuhr), end:hhmm(t.asr-1), icon:isFri?'🕌':'☀️'},
+      {key:'asr', name:'আসর', en:'Asr', start:hhmm(t.asr), end:hhmm(t.maghrib-1), icon:'🌇'},
+      {key:'maghrib', name:'মাগরিব', en:'Maghrib', start:hhmm(t.maghrib), end:hhmm(t.isha-1), icon:'🌆'},
+      {key:'isha', name:'এশা', en:'Isha', start:hhmm(t.isha), end:hhmm(t.fajr-1), icon:'🌙'}
     ];
   }
   function getWeather(key){
@@ -2651,28 +2818,31 @@ if ('serviceWorker' in navigator) {
     var mins = now.getHours()*60+now.getMinutes();
     var pr = getPrayers(now);
     // ফজর শেষ -> যোহর শুরু: সূর্যোদয় (নিষিদ্ধ) -> ইশরাক/চাশত (নফল) -> দুপুরের নিষিদ্ধ সময়
-    // (সময়গুলো হার্ডকোড; ইমামের কাছে নিশ্চিত করে নিন)
-    if(mins>=toMin('06:26') && mins<toMin('06:41')) return {p:{key:'sunrise', name:'সূর্যোদয়', en:'Sunrise', start:'06:26', end:'06:41'}, startMin:toMin('06:26'), endMin:toMin('06:41'), label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
-    if(mins>=toMin('06:41') && mins<toMin('11:43')) return {p:{key:'ishraq', name:'ইশরাক / চাশত', en:'Ishraq / Chasht', start:'06:41', end:'11:43'}, startMin:toMin('06:41'), endMin:toMin('11:43'), label:'', marquee:true};
-    if(mins>=toMin('11:43') && mins<toMin('11:53')) return {p:{key:'zawal', name:'নিষিদ্ধ সময়', en:'Forbidden time', start:'11:43', end:'11:53'}, startMin:toMin('11:43'), endMin:toMin('11:53'), label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
+    // সময়গুলো লোকেশন থেকে হিসাব হয়: সূর্যোদয় +১৫ মিনিট নিষিদ্ধ, যোহরের আগের ১০ মিনিট নিষিদ্ধ
+    var t = solarMins(now);
+    var sr=t.sunrise, ish=sr+15, zw=t.dhuhr-10;
+    if(mins>=sr && mins<ish) return {p:{key:'sunrise', name:'সূর্যোদয়', en:'Sunrise', start:hhmm(sr), end:hhmm(ish)}, startMin:sr, endMin:ish, label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
+    if(mins>=ish && mins<zw) return {p:{key:'ishraq', name:'ইশরাক / চাশত', en:'Ishraq / Chasht', start:hhmm(ish), end:hhmm(zw)}, startMin:ish, endMin:zw, label:'', marquee:true};
+    if(mins>=zw && mins<t.dhuhr) return {p:{key:'zawal', name:'নিষিদ্ধ সময়', en:'Forbidden time', start:hhmm(zw), end:hhmm(t.dhuhr)}, startMin:zw, endMin:t.dhuhr, label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
     for(var i=0;i<pr.length;i++){
       var s=toMin(pr[i].start), e=toMin(pr[i].end);
       if(pr[i].key==='isha'){
-        if(mins>=s || mins<toMin('05:05')) return {p:pr[i], endMin:toMin('05:05')};
+        if(mins>=s || mins<t.fajr) return {p:pr[i], endMin:t.fajr};
       } else if(mins>=s && mins<=e){
         return {p:pr[i], endMin:e};
       }
     }
-    // ফজর আগে: এশা চলছে
-    if(mins<toMin('05:05')) return {p:pr[4], endMin:toMin('05:05')};
-    return {p:pr[2], endMin:toMin('17:10')};
+    // ফজরের আগে: এশা চলছে
+    if(mins<t.fajr) return {p:pr[4], endMin:t.fajr};
+    return {p:pr[2], endMin:toMin(pr[2].end)};
   }
   function sehriIftarFor(date){
     // বেস ৪ ডিসেম্বর: সেহরি 05:05, ইফতার 17:11, প্রতি দিন ~১ মিনিট শিফট
     var base = new Date(2026,11,4);
     var diff = Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate())-base)/86400000);
-    var sehriMin = toMin('05:05')+diff;
-    var iftarMin = toMin('17:11')+diff;
+    var _st = solarMins(date);
+    var sehriMin = _st.fajr;
+    var iftarMin = _st.maghrib;
     function fm(m){ m=((m%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
     return {sehri:fm(sehriMin), iftar:fm(iftarMin), sehriMin:sehriMin, iftarMin:iftarMin};
   }
@@ -2690,7 +2860,7 @@ if ('serviceWorker' in navigator) {
         '</div>'+
         '<div class="muslim-loc-menu" id="muslimLocMenu" hidden><button type="button" data-loc="Dhaka" class="active">ঢাকা</button><button type="button" data-loc="Chattogram">চট্টগ্রাম</button><button type="button" data-loc="Sylhet">সিলেট</button><button type="button" data-loc="Khulna">খুলনা</button><button type="button" data-loc="Rajshahi">রাজশাহী</button></div>'+
         '<div class="muslim-gps-info" id="muslimGpsInfo" hidden></div>'+
-        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item">Sunrise: <b>06:26</b> <span class="ampm">AM</span><span class="muslim-sun-sep">|</span>Sunset: <b>05:11</b> <span class="ampm pm">PM</span></span></div>'+
+        '<div class="muslim-sun-pill" style="margin-top:10px"><span class="muslim-sun-item" id="muslimSunItem">'+sunHTML(new Date())+'</span></div>'+
       '</div>'+
       '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
       '<h3 class="muslim-sec-title">ফিচার</h3>'+
@@ -2736,7 +2906,7 @@ if ('serviceWorker' in navigator) {
     var cd = document.getElementById('muslimCountdown');
     if(cd){
       var end = new Date(now); end.setHours(Math.floor(cur.endMin/60), cur.endMin%60, 0, 0);
-      if(cur.p.key==='isha' && cur.endMin===toMin('05:05') && now.getHours()>=18) end.setDate(end.getDate()+1);
+      if(cur.p.key==='isha' && now.getHours()>=18) end.setDate(end.getDate()+1);
       if(end<now) end.setDate(end.getDate()+1);
       cd.textContent = fmtCountdown(end-now);
       var prog = document.getElementById('muslimArcProg');
@@ -2756,6 +2926,7 @@ if ('serviceWorker' in navigator) {
         }
       }
     }
+    var sunEl=document.getElementById('muslimSunItem'); if(sunEl) sunEl.innerHTML=sunHTML(now);
     renderPrayers();
     // রমজান প্যানেল খোলা থাকলে সেহরি-ইফতার কাউন্টডাউন আপডেট
     var sehriCd = document.getElementById('muslimSehriCd');
@@ -2806,14 +2977,12 @@ if ('serviceWorker' in navigator) {
     var fajrBase=['05:20','05:15','05:05','04:50','04:30','04:15','04:20','04:30','04:40','04:55','05:05','05:06'];
     var maghribBase=['17:30','17:50','18:05','18:20','18:35','18:50','18:55','18:45','18:25','18:05','17:40','17:12'];
     var m=date.getMonth(), d=date.getDate();
-    var fajr=fajrBase[m], maghrib=maghribBase[m];
+    var _t=solarMins(date), fajr=hhmm(_t.fajr), maghrib=hhmm(_t.maghrib);
     // দিন অনুযায়ী ১ মিনিট করে সামান্য শিফট (ডিসেম্বরে ডেমোর মতো)
-    if(m===11){ fajr=addMin('05:06', d-6); maghrib=addMin('17:12', d-6); }
-    var dhuhr=addMin('11:54', (m===11? (d-6):0));
-    if(m!==11) dhuhr='12:02';
-    var asr=addMin(maghrib, -96);
-    var isha=addMin(maghrib, 80);
-    var sunrise=addMin(fajr, 81);
+    var dhuhr=hhmm(_t.dhuhr);
+    var asr=hhmm(_t.asr);
+    var isha=hhmm(_t.isha);
+    var sunrise=hhmm(_t.sunrise);
     var sunset=maghrib;
     var sehri=fajr, iftar=maghrib;
     var isFri=date.getDay()===5;
@@ -2978,11 +3147,13 @@ if ('serviceWorker' in navigator) {
       panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>ক্যালেন্ডার</b></div><div class="muslim-cal" id="muslimCalendar"></div></div>';
       renderCalendar();
     } else if(name==='qibla'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="muslim-compass-wrap"><div class="muslim-compass"><span class="m-dir n">N</span><span class="m-dir s">S</span><span class="m-dir e">E</span><span class="m-dir w">W</span><div class="muslim-needle" id="muslimNeedle"></div><div class="muslim-compass-center">🕋</div></div><b>Qibla 273°</b><span class="muslim-note">ঢাকা থেকে কাবা ~ 4,800 km</span><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0"><span id="muslimHeadingLabel">তোমার দিক: 0°</span><button class="btn primary" id="muslimCompassBtn" type="button">কম্পাস চালু করো</button><p class="muslim-note">তীরটা কাবার দিকে থাকলে তুমি কিবলামুখী</p></div></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="muslim-compass-wrap"><div class="muslim-compass"><span class="m-dir n">N</span><span class="m-dir s">S</span><span class="m-dir e">E</span><span class="m-dir w">W</span><div class="muslim-needle" id="muslimNeedle"></div><div class="muslim-compass-center">🕋</div></div><b>Qibla '+qiblaDeg()+'°</b><span class="muslim-note">ঢাকা থেকে কাবা ~ 4,800 km</span><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0"><span id="muslimHeadingLabel">তোমার দিক: 0°</span><button class="btn primary" id="muslimCompassBtn" type="button">কম্পাস চালু করো</button><p class="muslim-note">তীরটা কাবার দিকে থাকলে তুমি কিবলামুখী</p></div></div>';
+      var qd=qiblaDeg();
+      var qn=panel.querySelector('.muslim-compass-wrap .muslim-note'); if(qn) qn.textContent=muslimLoc.name+' থেকে কাবা ~ '+kaabaKm().toLocaleString('en-US')+' km';
       var range=panel.querySelector('#muslimHeadingRange');
       var needle=panel.querySelector('#muslimNeedle');
       var label=panel.querySelector('#muslimHeadingLabel');
-      function upd(){ var h=parseInt(range.value,10); muslimHeading=h; label.textContent='তোমার দিক: '+h+'°'; needle.style.transform='translate(-50%,-100%) rotate('+(273-h)+'deg)'; }
+      function upd(){ var h=parseInt(range.value,10); muslimHeading=h; label.textContent='তোমার দিক: '+h+'°'; needle.style.transform='translate(-50%,-100%) rotate('+(qd-h)+'deg)'; }
       range.addEventListener('input', upd); upd();
       var cb=panel.querySelector('#muslimCompassBtn');
       cb.addEventListener('click', function(){
@@ -3041,7 +3212,7 @@ if ('serviceWorker' in navigator) {
     var locBtn=document.getElementById('muslimLocBtn');
     var locMenu=document.getElementById('muslimLocMenu');
     if(locBtn && locMenu){
-      locBtn.addEventListener('click', function(){ locMenu.hidden=!locMenu.hidden; });
+      locBtn.addEventListener('click', function(){ openLocScreen(); });
       locMenu.querySelectorAll('[data-loc]').forEach(function(b){
         b.addEventListener('click', function(){
           muslimLocName=b.getAttribute('data-loc');
@@ -3055,6 +3226,7 @@ if ('serviceWorker' in navigator) {
     var gpsBtn=document.getElementById('muslimGpsBtn');
     if(gpsBtn){
       gpsBtn.addEventListener('click', function(){
+        openLocScreen(); return; /* GPS এখন "Location" স্ক্রিনে হয় (নিচের পুরনো কোড আর চলে না) */
         var info=document.getElementById('muslimGpsInfo');
         if(!('geolocation' in navigator)){ if(info){ info.hidden=false; info.textContent='GPS পাওয়া যায়নি, ঢাকা দেখানো হচ্ছে'; } return; }
         if(info){ info.hidden=false; info.textContent='GPS নেওয়া হচ্ছে...'; }
