@@ -2565,7 +2565,9 @@ if ('serviceWorker' in navigator) {
     maghrib: 'assets/images/bg-maghrib.jpg',
     isha: 'assets/images/bg-isha.jpg'
   };
-  function muslimBgKey(key){ if(key==='juma') return 'dhuhr'; return MUSLIM_BG[key] ? key : 'isha'; }
+  /* ফজরের ছবি ফজর থেকে যোহর পর্যন্ত থাকবে (সূর্যোদয়, ইশরাক/চাশত, নিষিদ্ধ সময়ও) */
+  var MUSLIM_BG_FAJR_GROUP = {sunrise:1, ishraq:1, zawal:1, morning:1};
+  function muslimBgKey(key){ if(key==='juma') return 'dhuhr'; if(MUSLIM_BG_FAJR_GROUP[key]) return 'fajr'; return MUSLIM_BG[key] ? key : 'isha'; }
   function preloadMuslimBg(){ try{ Object.keys(MUSLIM_BG).forEach(function(k){ var im=new Image(); im.src=MUSLIM_BG[k]; }); }catch(e){} }
   preloadMuslimBg();
   function applyMuslimBg(hero, key){
@@ -2638,15 +2640,21 @@ if ('serviceWorker' in navigator) {
       asr:{w:'asr', label:'বিকাল • সোনালি আলো', temp:'29°C', icon:'🌇'},
       maghrib:{w:'maghrib', label:'সূর্যাস্ত', temp:'26°C', icon:'🌆'},
       isha:{w:'isha', label:'রাত • পরিষ্কার আকাশ', temp:'24°C', icon:'🌙'},
-      morning:{w:'morning', label:'সকাল • রোদ', temp:'28°C', icon:'☀️'}
+      morning:{w:'morning', label:'সকাল • রোদ', temp:'28°C', icon:'☀️'},
+      sunrise:{w:'fajr', label:'সূর্যোদয়', temp:'22°C', icon:'🌅'},
+      ishraq:{w:'morning', label:'সকাল • রোদ', temp:'26°C', icon:'☀️'},
+      zawal:{w:'morning', label:'দুপুর • কড়া রোদ', temp:'31°C', icon:'☀️'}
     };
     return m[key]||m.asr;
   }
   function getCurrent(now){
     var mins = now.getHours()*60+now.getMinutes();
     var pr = getPrayers(now);
-    // সকাল: ফজর শেষ -> যোহর শুরু পর্যন্ত
-    if(mins>=toMin('06:26') && mins<toMin('11:53')) return {p:{key:'morning', name:'সকাল', en:'Morning', start:'06:26', end:'11:53'}, endMin:toMin('11:53')};
+    // ফজর শেষ -> যোহর শুরু: সূর্যোদয় (নিষিদ্ধ) -> ইশরাক/চাশত (নফল) -> দুপুরের নিষিদ্ধ সময়
+    // (সময়গুলো হার্ডকোড; ইমামের কাছে নিশ্চিত করে নিন)
+    if(mins>=toMin('06:26') && mins<toMin('06:41')) return {p:{key:'sunrise', name:'সূর্যোদয়', en:'Sunrise', start:'06:26', end:'06:41'}, startMin:toMin('06:26'), endMin:toMin('06:41'), label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
+    if(mins>=toMin('06:41') && mins<toMin('11:43')) return {p:{key:'ishraq', name:'ইশরাক / চাশত', en:'Ishraq / Chasht', start:'06:41', end:'11:43'}, startMin:toMin('06:41'), endMin:toMin('11:43'), label:'', marquee:true};
+    if(mins>=toMin('11:43') && mins<toMin('11:53')) return {p:{key:'zawal', name:'নিষিদ্ধ সময়', en:'Forbidden time', start:'11:43', end:'11:53'}, startMin:toMin('11:43'), endMin:toMin('11:53'), label:'নামাজ নিষিদ্ধ, শেষ হতে বাকি'};
     for(var i=0;i<pr.length;i++){
       var s=toMin(pr[i].start), e=toMin(pr[i].end);
       if(pr[i].key==='isha'){
@@ -2675,7 +2683,7 @@ if ('serviceWorker' in navigator) {
       '<div class="muslim-hero" id="muslimHero" data-weather="asr" data-bg="asr">'+
         '<div class="muslim-hero-top"><span class="muslim-hero-chip" id="muslimWeatherPill"><span class="ic">🌇</span>29°C</span><span class="muslim-hero-chip" id="muslimDate">'+bnDate(new Date())+'</span></div>'+
         '<div class="muslim-arc-wrap"><svg class="muslim-arc-svg" viewBox="0 0 260 150"><path d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="10" stroke-linecap="round"/><path id="muslimArcProg" d="M20 140 A110 110 0 0 1 240 140" fill="none" stroke="#0B6B3A" stroke-width="10" stroke-linecap="round" stroke-dasharray="345" stroke-dashoffset="120"/></svg>'+
-        '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-label">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
+        '<div class="muslim-arc-center"><div class="muslim-arc-name" id="muslimCurrentName">আসর</div><div class="muslim-arc-name muslim-mq" id="muslimMq" role="img" aria-label="ইশরাক ও চাশত"><span>ইশরাক</span><span>চাশত</span></div><div class="muslim-arc-label" id="muslimArcLabel">ওয়াক্ত শেষ হতে বাকি</div><div class="muslim-countdown" id="muslimCountdown">01:13:39</div></div></div>'+
         '<div class="muslim-meta">'+
           '<button class="muslim-pill" id="muslimLocBtn" type="button">📍 <span id="muslimLocName">'+muslimLocName+'</span> ▾</button>'+
           '<button class="muslim-pill gps" id="muslimGpsBtn" type="button">◎ GPS</button>'+
@@ -2722,6 +2730,9 @@ if ('serviceWorker' in navigator) {
     if(hero){ hero.setAttribute('data-weather', w.w); applyMuslimBg(hero, cur.p.key); }
     var pill = document.getElementById('muslimWeatherPill'); if(pill) pill.innerHTML = '<span class="ic">'+w.icon+'</span>'+w.temp;
     var nm = document.getElementById('muslimCurrentName'); if(nm) nm.textContent = cur.p.name;
+    if(hero){ if(cur.marquee) hero.setAttribute('data-mq','1'); else hero.removeAttribute('data-mq'); }
+    var lb = document.getElementById('muslimArcLabel');
+    if(lb){ lb.textContent = (cur.label!==undefined) ? cur.label : 'ওয়াক্ত শেষ হতে বাকি'; lb.hidden = !lb.textContent; }
     var cd = document.getElementById('muslimCountdown');
     if(cd){
       var end = new Date(now); end.setHours(Math.floor(cur.endMin/60), cur.endMin%60, 0, 0);
@@ -2730,10 +2741,19 @@ if ('serviceWorker' in navigator) {
       cd.textContent = fmtCountdown(end-now);
       var prog = document.getElementById('muslimArcProg');
       if(prog){
-        var total = 120*60*1000;
         var left = end-now;
-        var off = 345 - Math.max(0, Math.min(1, 1-left/total))*345;
-        prog.setAttribute('stroke-dashoffset', off);
+        if(cur.startMin!=null){
+          /* সূর্যোদয়/ইশরাক-চাশত/নিষিদ্ধ সময়: আর্ক ডান থেকে বামে কমবে */
+          var totalS = (cur.endMin-cur.startMin)*60*1000;
+          var rem = Math.max(0, Math.min(1, left/totalS));
+          prog.setAttribute('stroke-dasharray', (rem*345)+' 700');
+          prog.setAttribute('stroke-dashoffset', 0);
+        } else {
+          var total = 120*60*1000;
+          var off = 345 - Math.max(0, Math.min(1, 1-left/total))*345;
+          prog.setAttribute('stroke-dasharray', '345');
+          prog.setAttribute('stroke-dashoffset', off);
+        }
       }
     }
     renderPrayers();
