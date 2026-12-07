@@ -2867,14 +2867,14 @@ if ('serviceWorker' in navigator) {
       '<div class="muslim-prayer-card" id="muslimPrayerList"></div>'+
       '<h3 class="muslim-sec-title">ফিচার</h3>'+
       '<div class="muslim-grid">'+
-        '<div class="muslim-feat" data-feat="quran"><span class="muslim-feat-ic" style="background:#E0E7FF">📗</span><b>কুরআন</b><small>সূরা ফাতিহা</small></div>'+
-        '<div class="muslim-feat" data-feat="dua"><span class="muslim-feat-ic" style="background:#DBEAFE">🤲</span><b>দোয়া</b><small>প্রতিদিনের দোয়া</small></div>'+
-        '<div class="muslim-feat" data-feat="hadith"><span class="muslim-feat-ic" style="background:#EDE9FE">📜</span><b>হাদিস</b><small>আজকের হাদিস</small></div>'+
-        '<div class="muslim-feat" data-feat="zikir"><span class="muslim-feat-ic" style="background:#DCEFE7">📿</span><b>জিকির</b><small>তাসবিহ গুনুন</small></div>'+
-        '<div class="muslim-feat" data-feat="nasihat"><span class="muslim-feat-ic" style="background:#FEF3C7">📖</span><b>নসিহত</b><small>উপদেশ ও শিক্ষা</small></div>'+
-        '<div class="muslim-feat" data-feat="ramadan"><span class="muslim-feat-ic" style="background:#FEF3C7">🌙</span><b>রমজান</b><small>সেহরি • ইফতার • রোজার সময়সূচি</small></div>'+
-        '<div class="muslim-feat" data-feat="qibla"><span class="muslim-feat-ic" style="background:#FEF3C7">🧭</span><b>কিবলা</b><small>কম্পাস খুলতে ট্যাপ করো</small></div>'+
-        '<div class="muslim-feat" data-feat="calendar"><span class="muslim-feat-ic" style="background:#DCEFE7">📅</span><b>ক্যালেন্ডার</b><small>নামাজের মাসিক সময়সূচি</small></div>'+
+        '<div class="muslim-feat" data-feat="quran"><span class="muslim-feat-ic" style="background:#E0E7FF"><img src=\"assets/icons/muslim/quran.png\" alt=\"\" class=\"feat-img\"></span><b>কুরআন</b><small>সূরা ফাতিহা</small></div>'+
+        '<div class="muslim-feat" data-feat="dua"><span class="muslim-feat-ic" style="background:#DBEAFE"><img src=\"assets/icons/muslim/dua.png\" alt=\"\" class=\"feat-img\"></span><b>দোয়া</b><small>প্রতিদিনের দোয়া</small></div>'+
+        '<div class="muslim-feat" data-feat="hadith"><span class="muslim-feat-ic" style="background:#EDE9FE"><img src=\"assets/icons/muslim/hadith.png\" alt=\"\" class=\"feat-img\"></span><b>হাদিস</b><small>আজকের হাদিস</small></div>'+
+        '<div class="muslim-feat" data-feat="zikir"><span class="muslim-feat-ic" style="background:#DCEFE7"><img src=\"assets/icons/muslim/zikir.png\" alt=\"\" class=\"feat-img\"></span><b>জিকির</b><small>তাসবিহ গুনুন</small></div>'+
+        '<div class="muslim-feat" data-feat="nasihat"><span class="muslim-feat-ic" style="background:#FEF3C7"><img src=\"assets/icons/muslim/nasihat.png\" alt=\"\" class=\"feat-img\"></span><b>নসিহত</b><small>উপদেশ ও শিক্ষা</small></div>'+
+        '<div class="muslim-feat" data-feat="ramadan"><span class="muslim-feat-ic" style="background:#FEF3C7"><img src=\"assets/icons/muslim/ramadan.png\" alt=\"\" class=\"feat-img\"></span><b>রমজান</b><small>সেহরি • ইফতার • রোজার সময়সূচি</small></div>'+
+        '<div class="muslim-feat" data-feat="qibla"><span class="muslim-feat-ic" style="background:#FEF3C7"><img src=\"assets/icons/muslim/qibla.png\" alt=\"\" class=\"feat-img\"></span><b>কিবলা</b><small>কম্পাস খুলতে ট্যাপ করো</small></div>'+
+        '<div class="muslim-feat" data-feat="calendar"><span class="muslim-feat-ic" style="background:#DCEFE7"><img src=\"assets/icons/muslim/calendar.png\" alt=\"\" class=\"feat-img\"></span><b>ক্যালেন্ডার</b><small>নামাজের মাসিক সময়সূচি</small></div>'+
       '</div>'+
       '<div id="muslimFeatPanel"></div>'+
     '</div>';
@@ -3199,7 +3199,7 @@ if ('serviceWorker' in navigator) {
       if(history.state && history.state.muslimFeat) history.back(); else closeFeatPage();
     });
   }
-  var FEAT_IC={calendar:'📅',dua:'🤲',nasihat:'📖',zikir:'📿',quran:'📗',qibla:'🧭',tasbih:'📿',hadith:'📜',ramadan:'🌙'};
+var FEAT_IC={calendar:'<img src=\"assets/icons/muslim/calendar.png\" alt=\"\" class=\"feat-img-sm\">',dua:'<img src=\"assets/icons/muslim/dua.png\" alt=\"\" class=\"feat-img-sm\">',nasihat:'<img src=\"assets/icons/muslim/nasihat.png\" alt=\"\" class=\"feat-img-sm\">',zikir:'<img src=\"assets/icons/muslim/zikir.png\" alt=\"\" class=\"feat-img-sm\">',quran:'<img src=\"assets/icons/muslim/quran.png\" alt=\"\" class=\"feat-img-sm\">',qibla:'<img src=\"assets/icons/muslim/qibla.png\" alt=\"\" class=\"feat-img-sm\">',tasbih:'<img src=\"assets/icons/muslim/zikir.png\" alt=\"\" class=\"feat-img-sm\">',hadith:'<img src=\"assets/icons/muslim/hadith.png\" alt=\"\" class=\"feat-img-sm\">',ramadan:'<img src=\"assets/icons/muslim/ramadan.png\" alt=\"\" class=\"feat-img-sm\">'};
   var muslimPageScroll=0;
   function closeFeatPage(){
     var wrap=document.querySelector('[data-muslim-view]');
