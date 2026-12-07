@@ -1032,6 +1032,40 @@ nav.tabs .tab-mid .orb{display:contents}
 .muslim-progress{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
 .muslim-progress i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .muslim-dua{border-left:3px solid var(--accent);background:var(--surface2);padding:12px 14px;border-radius:8px;margin-bottom:10px}
+.dua-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.dua-cat-grid{grid-template-columns:1fr}}
+.dua-cat{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;color:var(--ink);font:inherit;background:#DBEAFE}
+.dua-cat:active{transform:scale(.98)}
+.dua-cat-top{display:flex;justify-content:space-between;align-items:center}
+.dua-cat-ic{font-size:1.6rem;line-height:1}
+.dua-cat-no{font-size:.75rem;font-weight:800;background:rgba(255,255,255,.85);color:#111;padding:3px 8px;border-radius:999px}
+.dua-cat b{font-size:1.02rem;line-height:1.25}
+.dua-cat small{font-size:.85rem;color:var(--muted);line-height:1.35}
+.dua-cat-count{margin-top:6px;font-size:.82rem;font-weight:700;color:var(--accent)}
+.dua-cat-ic{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;background:rgba(255,255,255,.85);border-radius:12px}
+.dua-cat-ic svg{width:28px;height:28px;display:block}
+.dua-head{display:flex;align-items:center;gap:8px}
+.dua-head b{flex:1}
+.dua-search-btn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.dua-search-btn svg{width:20px;height:20px}
+.dua-search-wrap{display:flex;gap:8px;margin:10px 0}
+.dua-search-input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.dua-share-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:inherit;font-size:.88rem;font-weight:700}
+.dua-share-btn svg{width:16px;height:16px}
+.dua-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.dua-modal-box{background:var(--surface);color:var(--ink);border-radius:18px;padding:16px;width:min(430px,100%);max-height:92vh;overflow:auto;position:relative}
+.dua-modal-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);cursor:pointer}
+.dua-modal-preview{margin-top:8px}
+.dua-modal-share{width:100%;margin-top:12px}
+.dua-modal-dl{width:100%;margin-top:8px}
+.dua-modal-share:disabled{opacity:.6}
+
+.dua-back-all{margin:10px 0 4px}
+.dua-item b{display:block;margin-bottom:6px}
+.dua-ar{display:block;font-size:1rem;line-height:1.7;margin-bottom:6px}
+.dua-mean{display:block;font-size:.9rem;color:var(--muted);line-height:1.6}
+.dua-src{display:block;margin-top:6px;font-size:.8rem;color:var(--accent);font-weight:700}
+
 .muslim-dua b{display:block;margin-bottom:4px}
 .muslim-tasbih-count{font-size:2.2rem;font-weight:800;text-align:center;margin:10px 0}
 .muslim-tasbih-btn{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:1rem;font-weight:800;cursor:pointer;display:block;margin:0 auto}
