@@ -3342,42 +3342,65 @@ if ('serviceWorker' in navigator) {
       panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>ক্যালেন্ডার</b></div><div class="muslim-cal" id="muslimCalendar"></div></div>';
       renderCalendar();
     } else if(name==='qibla'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="muslim-compass-wrap"><div class="muslim-compass" id="muslimCompass"><div class="muslim-dial" id="muslimDial"><span class="m-dir n">N</span><span class="m-dir s">S</span><span class="m-dir e">E</span><span class="m-dir w">W</span><div class="muslim-needle" id="muslimNeedle"></div></div><div class="muslim-compass-center">🕋</div></div><b>Qibla '+qiblaDeg()+'°</b><span class="muslim-note">ঢাকা থেকে কাবা ~ 4,800 km</span><div class="muslim-note" id="muslimQiblaStatus" style="font-weight:700;min-height:1.4em"></div><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0"><span id="muslimHeadingLabel">তোমার দিক: 0°</span><button class="btn primary" id="muslimCompassBtn" type="button">কম্পাস চালু করো</button><p class="muslim-note">ফোন সমতলে ধরো, তীর সোজা উপরে এলে তুমি কিবলামুখী। দিক ঠিক না এলে ফোনটা ৮-এর মতো করে ঘোরাও (ক্যালিব্রেট)। কম্পাসের জন্য HTTPS লাগে।</p></div></div>';
-      if(!document.getElementById('qiblaStyle')){
-        var qst=document.createElement('style'); qst.id='qiblaStyle';
-        qst.textContent='.muslim-dial{position:absolute;inset:0;border-radius:50%;will-change:transform}.muslim-dial .muslim-needle{transition:none}.muslim-compass.aligned{border-color:#16a34a;box-shadow:0 0 0 5px rgba(22,163,74,.3)}.muslim-compass.aligned .muslim-needle{background:#16a34a}';
+      var qd=qiblaDeg();
+      function qbSvg(){
+        var s='<svg viewBox="0 0 300 300" role="img" aria-label="কিবলা কম্পাস"><defs><radialGradient id="qbBg" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="#16604f"/><stop offset="1" stop-color="#052820"/></radialGradient><linearGradient id="qbRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".5" stop-color="#b58a2a"/><stop offset="1" stop-color="#f6e2a0"/></linearGradient></defs>';
+        s+='<circle cx="150" cy="150" r="148" fill="url(#qbRing)"/><circle cx="150" cy="150" r="143" fill="#052820"/><circle cx="150" cy="150" r="140" fill="url(#qbBg)"/>';
+        s+='<g id="muslimDial">';
+        for(var i=0;i<72;i++){
+          var a=i*5, maj=(a%30===0);
+          s+='<line x1="150" y1="14" x2="150" y2="'+(maj?28:21)+'" stroke="'+(maj?'#ffffff':'rgba(255,255,255,.5)')+'" stroke-width="'+(maj?2.2:1.2)+'" transform="rotate('+a+' 150 150)"/>';
+        }
+        for(var d=30; d<360; d+=30){
+          if(d%90===0) continue;
+          s+='<text x="150" y="43" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.7)" transform="rotate('+d+' 150 150)">'+d+'</text>';
+        }
+        var card=[['N',0,'#ef4444'],['E',90,'#ffffff'],['S',180,'#ffffff'],['W',270,'#ffffff']];
+        for(var c=0;c<4;c++){
+          s+='<text x="150" y="64" text-anchor="middle" font-size="21" font-weight="800" fill="'+card[c][2]+'" transform="rotate('+card[c][1]+' 150 150)">'+card[c][0]+'</text>';
+        }
+        for(var k=45;k<360;k+=90){ s+='<circle cx="150" cy="50" r="2.6" fill="#f6e2a0" transform="rotate('+k+' 150 150)"/>'; }
+        s+='<circle cx="150" cy="150" r="78" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/>';
+        s+='<g transform="rotate('+qd+' 150 150)"><line x1="150" y1="150" x2="150" y2="118" stroke="#f6e2a0" stroke-width="3.5" stroke-linecap="round"/><path d="M150 104 L140 122 L160 122Z" fill="#f6e2a0"/><rect x="139" y="76" width="22" height="22" rx="2.5" fill="#111" stroke="#f6e2a0" stroke-width="1.6"/><rect x="139" y="82" width="22" height="3.2" fill="#f6e2a0"/></g>';
+        s+='</g>';
+        s+='<path class="qb-mark" d="M141 3 L159 3 L150 22Z" fill="#ffffff" stroke="#052820" stroke-width="1.5" stroke-linejoin="round"/>';
+        s+='<circle cx="150" cy="150" r="10" fill="#f6e2a0" stroke="#052820" stroke-width="2"/><circle cx="150" cy="150" r="3.5" fill="#052820"/>';
+        return s+'</svg>';
+      }
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="qb-wrap"><div class="qb-compass" id="muslimCompass">'+qbSvg()+'</div><div class="qb-read"><div class="qb-deg" id="qbDeg">--°</div><div class="qb-dirname" id="qbDir">তোমার ফোনের দিক</div></div><div class="qb-pill" id="muslimQiblaStatus"></div><div class="qb-info"><div><span>কিবলার দিক</span><b>'+qd+'°</b></div><div><span>কাবার দূরত্ব</span><b>'+kaabaKm().toLocaleString('en-US')+' km</b></div><div><span>লোকেশন</span><b>'+muslimLoc.name+'</b></div></div><div class="qb-fallback" id="qbFallback" hidden><button class="btn primary" id="muslimCompassBtn" type="button">আবার চেষ্টা করো</button><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0" aria-label="হাতে দিক ঠিক করো"><span class="muslim-note">সেন্সর না পেলে স্লাইডার দিয়ে নিজের দিক ঠিক করো</span></div><p class="muslim-note">ফোন সমতলে ধরো। সাদা তীর চিহ্নের নিচে কাবার ঘর এলে তুমি কিবলামুখী। দিক ঠিক না এলে ফোনটা ৮-এর মতো ঘুরিয়ে ক্যালিব্রেট করো। কম্পাসের জন্য HTTPS লাগে।</p></div></div>';
+      if(!document.getElementById('qiblaStyle2')){
+        var qst=document.createElement('style'); qst.id='qiblaStyle2';
+        qst.textContent='.qb-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}.qb-compass{width:min(320px,86vw);aspect-ratio:1;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3));transition:filter .25s}.qb-compass svg{width:100%;height:100%;display:block}.qb-compass.ok{filter:drop-shadow(0 0 18px rgba(34,197,94,.75))}.qb-compass.ok .qb-mark{fill:#22c55e}.qb-read{text-align:center}.qb-deg{font-size:2.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.qb-dirname{color:var(--muted);font-weight:600;margin-top:2px}.qb-pill{min-height:44px;padding:10px 20px;border-radius:999px;font-weight:700;text-align:center;background:var(--surface2);border:1px solid var(--line);max-width:100%}.qb-pill.ok{background:#16a34a;border-color:#16a34a;color:#fff}.qb-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:380px}.qb-info div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;min-width:0}.qb-info span{display:block;font-size:.74rem;color:var(--muted)}.qb-info b{display:block;margin-top:2px;font-size:.92rem;overflow-wrap:anywhere}.qb-fallback{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:380px}.qb-fallback[hidden]{display:none}';
         document.head.appendChild(qst);
       }
-      var qd=qiblaDeg();
-      var qn=panel.querySelector('.muslim-compass-wrap .muslim-note'); if(qn) qn.textContent=muslimLoc.name+' থেকে কাবা ~ '+kaabaKm().toLocaleString('en-US')+' km';
+      var DIRS=['উত্তর','উত্তর-পূর্ব','পূর্ব','দক্ষিণ-পূর্ব','দক্ষিণ','দক্ষিণ-পশ্চিম','পশ্চিম','উত্তর-পশ্চিম'];
       var range=panel.querySelector('#muslimHeadingRange');
-      var needle=panel.querySelector('#muslimNeedle');
-      var label=panel.querySelector('#muslimHeadingLabel');
       var dial=panel.querySelector('#muslimDial');
       var compass=panel.querySelector('#muslimCompass');
       var qstat=panel.querySelector('#muslimQiblaStatus');
+      var qdeg=panel.querySelector('#qbDeg');
+      var qdir=panel.querySelector('#qbDir');
+      var fb=panel.querySelector('#qbFallback');
       var cb=panel.querySelector('#muslimCompassBtn');
-      // তীর কাবার দিকে স্থির (উত্তরের সাপেক্ষে); ডায়াল ফোনের উল্টো দিকে ঘোরে
-      needle.style.transform='translate(-50%,-100%) rotate('+qd+'deg)';
-      var shown=0, first=true, wasAligned=false, got=false, absSeen=false, timer=null, listening=false;
+      var shown=0, first=true, wasOk=false, got=false, absSeen=false, timer=null, listening=false;
+      function setStatus(t, ok){ qstat.textContent=t; qstat.classList.toggle('ok', !!ok); }
       function screenAngle(){ return (screen.orientation && typeof screen.orientation.angle==='number') ? screen.orientation.angle : (typeof window.orientation==='number' ? window.orientation : 0); }
       function show(h){
         h=((h%360)+360)%360; muslimHeading=h;
         if(first){ shown=h; first=false; }
         else { var d=(((h-shown)%360)+540)%360-180; shown+=d*0.3; }
-        dial.style.transform='rotate('+(-shown)+'deg)';
-        label.textContent='তোমার দিক: '+Math.round(h)+'°';
-        range.value=Math.round(h);
-        var off=Math.abs((((qd-h)%360)+540)%360-180);
-        var ok=off<=5;
-        compass.classList.toggle('aligned', ok);
-        if(ok){ qstat.textContent='কিবলামুখী ✓'; qstat.style.color='#16a34a'; if(!wasAligned && navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} } }
-        else if(got){ qstat.textContent='কিবলা থেকে '+Math.round(off)+'° দূরে'; qstat.style.color=''; }
-        wasAligned=ok;
+        dial.setAttribute('transform','rotate('+(-shown).toFixed(2)+' 150 150)');
+        qdeg.textContent=Math.round(h)+'°';
+        qdir.textContent=DIRS[Math.round(h/45)%8];
+        var off=(((qd-h)%360)+540)%360-180, ab=Math.abs(off), ok=ab<=5;
+        compass.classList.toggle('ok', ok);
+        if(ok){ setStatus('কিবলামুখী ✓', true); if(!wasOk && navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} } }
+        else { setStatus('কিবলা পেতে '+(off>0?'ডানে':'বামে')+' '+Math.round(ab)+'° ঘোরো', false); }
+        wasOk=ok;
       }
       function handle(h){
-        if(!document.body.contains(needle)){ stop(); return; }
-        got=true; show(h);
+        if(!document.body.contains(dial)){ stop(); return; }
+        got=true; fb.hidden=true; show(h);
       }
       function onAbs(e){ if(e.alpha==null) return; absSeen=true; handle((360-e.alpha+screenAngle()+720)%360); }
       function onRel(e){
@@ -3388,28 +3411,28 @@ if ('serviceWorker' in navigator) {
         if(timer){ clearTimeout(timer); timer=null; }
         if(listening){ window.removeEventListener('deviceorientationabsolute', onAbs, true); window.removeEventListener('deviceorientation', onRel, true); listening=false; }
       }
+      function fail(msg){ setStatus(msg, false); fb.hidden=false; }
       function go(){
         stop(); got=false; absSeen=false;
         window.addEventListener('deviceorientationabsolute', onAbs, true);
         window.addEventListener('deviceorientation', onRel, true);
         listening=true;
-        qstat.textContent='সেন্সর থেকে দিক নেওয়া হচ্ছে…'; qstat.style.color='';
-        timer=setTimeout(function(){ if(!got) qstat.textContent='কম্পাস সেন্সর পাওয়া যাচ্ছে না (HTTPS বা সেন্সর দরকার)। নিচের স্লাইডার ব্যবহার করো।'; }, 2500);
+        setStatus('কম্পাস চালু হচ্ছে…', false);
+        timer=setTimeout(function(){ if(!got) fail('কম্পাস সেন্সর পাওয়া যাচ্ছে না (HTTPS বা সেন্সর দরকার)'); }, 2500);
       }
       function start(){
         if(window.__qiblaStop && window.__qiblaStop!==stop){ try{ window.__qiblaStop(); }catch(e){} }
         window.__qiblaStop=stop;
         if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
           DeviceOrientationEvent.requestPermission().then(function(r){
-            if(r==='granted') go(); else qstat.textContent='কম্পাসের অনুমতি দেওয়া হয়নি। স্লাইডার ব্যবহার করো।';
-          }).catch(function(){ qstat.textContent='কম্পাস চালু করা যায়নি। স্লাইডার ব্যবহার করো।'; });
+            if(r==='granted') go(); else fail('কম্পাসের অনুমতি দেওয়া হয়নি');
+          }).catch(function(){ fail('কম্পাস চালু করা যায়নি'); });
         } else if('DeviceOrientationEvent' in window){ go(); }
-        else { qstat.textContent='এই ডিভাইসে কম্পাস সাপোর্ট নেই। স্লাইডার ব্যবহার করো।'; }
+        else { fail('এই ডিভাইসে কম্পাস সাপোর্ট নেই'); }
       }
-      range.addEventListener('input', function(){ if(listening && got) return; got=false; show(parseInt(range.value,10)); });
-      show(0);
+      range.addEventListener('input', function(){ if(listening && got) return; show(parseInt(range.value,10)); });
       cb.addEventListener('click', start);
-      if(!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function')) start();
+      start();
     } else if(name==='ramadan'){
       var si=sehriIftarFor(muslimSelectedDate);
       panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+fmt12(si.sehri)+'</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+fmt12(si.iftar)+'</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
