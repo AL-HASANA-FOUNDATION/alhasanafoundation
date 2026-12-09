@@ -139,7 +139,7 @@ var notifs=[],seenAt=0,openSeen=0,dbRef=null,dbState='loading',canPost=false,pan
 try{seenAt=Number(localStorage.getItem('ahf-seen'))||0;}catch(e){}
 function saveSeen(){try{localStorage.setItem('ahf-seen',String(seenAt));}catch(e){}}
 var gs=newGate(),gTimer=null;
-var route='muslim',adminTab='apps',authed=false,step=1,errs={},lastApp=null,lookupHtml='',pending=null;
+var route='muslim',muslimFeat='',adminTab='apps',authed=false,step=1,errs={},lastApp=null,lookupHtml='',pending=null;
 var donateOpen=false;
 var DONATE={bkash:'',nagad:'',rocket:'',bankName:'',bankAcc:'',bank:'',branch:''};
 /* পেমেন্ট নম্বর এখন অ্যাডমিন প্যানেল (শুধু Super Admin) থেকে বদলানো যায়। Firebase-এ settings/payments ডকুমেন্টে জমা থাকে। */
@@ -1631,11 +1631,11 @@ function render(){
   if(window._dotsTarget){var _dt=window._dotsTarget;window._dotsTarget=null;setTimeout(function(){var _de=document.getElementById(_dt);if(_de)_de.scrollIntoView({behavior:'smooth',block:'start'});},100);}
   if(route==='myloan'){initSlides();}
   if(route==='home'){initHomeSlider();}
-  if(route==='muslim'&&window.MuslimView){window.MuslimView.init();}
+  if(route==='muslim'&&window.MuslimView){window.MuslimView.init();if(muslimFeat&&window.MuslimView.openFeat){window.MuslimView.openFeat(muslimFeat,true);}}
   if(route==='apply'&&step===4&&!lastApp)initSig();
   if(route==='apply'&&step===2&&!lastApp)updPreview();
 }
-function readHash(){var h=location.hash.slice(1);route=VIEWS[h]?h:'muslim';}
+function readHash(){var h=location.hash.slice(1);if(h.indexOf('muslim-')===0){var f=h.slice(7);if(['dua','qibla','calendar','quran','hadith','zikir','tasbih','nasihat','ramadan'].indexOf(f)>-1){route='muslim';muslimFeat=f;return;}}muslimFeat='';route=VIEWS[h]?h:'muslim';}
 function toast(m,ms){var t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true;},ms||2400);}
 function findApp(id){return S.apps.find(function(a){return a.id===id;});}
 function findLoan(id){return S.loans.find(function(l){return l.id===id;});}
@@ -2429,7 +2429,7 @@ document.addEventListener('click',function(e){
   var h=(a.getAttribute('href')||'').replace('#','');if(!VIEWS[h])return;
   e.preventDefault();
   if(route==='als'&&h!=='als'){ALS_STATE={competition:'',other:'',applicant:'',name:'',childName:'',dobSelf:'',dobChild:'',mobile:'',village:'',postOffice:'',upazila:'',district:'',school:'',className:'',guardianName:'',guardianMobile:'',agreed:false,submitted:null,err:''};ALS_CHK={rec:null,err:'',busy:false};ALS_CHK_OPEN=false;}
-  route=h;pending=null;if(h==='donation')donateOpen=false;if(typeof panelOpen!=='undefined'&&panelOpen)closePanel();
+  route=h;muslimFeat='';pending=null;if(h==='donation')donateOpen=false;if(typeof panelOpen!=='undefined'&&panelOpen)closePanel();
   try{history.replaceState(null,'','#'+h);}catch(x){}
   window.scrollTo(0,0);render();
 },true);
@@ -3182,7 +3182,7 @@ if ('serviceWorker' in navigator) {
   function duaCountFor(catId){ var n=0; for(var i=0;i<DUA_LIST.length;i++){ if(DUA_LIST[i].cat===catId) n++; } return n; }
   function duaCatById(id){ for(var i=0;i<DUA_CATS.length;i++){ if(DUA_CATS[i].id===id) return DUA_CATS[i]; } return null; }
   function renderDuaCats(panel){
-    var h='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>দোয়া</b></div>';
+    var h='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>দোয়া</b></div>';
     h+='<p class="muslim-note" style="margin:2px 0 12px">ক্যাটাগরি বাছো — মোট ৬টি ক্যাটাগরি • '+DUA_LIST.length+'টি দোয়া (ডেমোসহ)</p>';
     h+='<div class="dua-cat-grid">';
     for(var i=0;i<DUA_CATS.length;i++){
@@ -3208,7 +3208,7 @@ if ('serviceWorker' in navigator) {
     if(query){
       list=all.filter(function(it){ var hay=(it.title+' '+it.text+' '+(it.mean||'')+' '+(it.src||'')).toLowerCase(); return hay.indexOf(query)>-1; });
     }
-    var h='<div class="muslim-panel"><div class="muslim-panel-head dua-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>'+cat.title+'</b><button class="dua-search-btn" id="duaSearchBtn" type="button" aria-label="খুঁজুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>';
+    var h='<div class="muslim-panel"><div class="muslim-panel-head dua-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>'+cat.title+'</b><button class="dua-search-btn" id="duaSearchBtn" type="button" aria-label="খুঁজুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>';
     h+='<div class="dua-search-wrap" id="duaSearchWrap" '+(query?'':'hidden')+'><input class="dua-search-input" id="duaSearchInput" type="search" placeholder="'+cat.title+'-এ খুঁজুন..." value="'+(q||'').replace(/"/g,'')+'"><button class="btn" id="duaSearchClear" type="button">✕</button></div>';
     h+='<button class="btn dua-back-all" id="duaBackAll" type="button">← সব ক্যাটাগরি</button>';
     h+='<p class="muslim-note" style="margin:10px 0 12px">'+cat.desc+' • '+list.length+'টি পাওয়া গেছে / মোট '+all.length+'টি</p>';
@@ -3336,11 +3336,12 @@ if ('serviceWorker' in navigator) {
     });
   }
 
-  function openFeat(name){
+  function openFeat(name,skipHash){
+    muslimFeat=name;
     var panel=document.getElementById('muslimFeatPanel');
     if(!panel) return;
     if(name==='calendar'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>ক্যালেন্ডার</b></div><div class="muslim-cal" id="muslimCalendar"></div></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>ক্যালেন্ডার</b></div><div class="muslim-cal" id="muslimCalendar"></div></div>';
       renderCalendar();
     } else if(name==='qibla'){
       var qd=qiblaDeg();
@@ -3368,7 +3369,7 @@ if ('serviceWorker' in navigator) {
         s+='<circle cx="150" cy="150" r="10" fill="#f6e2a0" stroke="#052820" stroke-width="2"/><circle cx="150" cy="150" r="3.5" fill="#052820"/>';
         return s+'</svg>';
       }
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কিবলা কম্পাস</b></div><div class="qb-wrap"><div class="qb-compass" id="muslimCompass">'+qbSvg()+'</div><div class="qb-read"><div class="qb-deg" id="qbDeg">--°</div><div class="qb-dirname" id="qbDir">তোমার ফোনের দিক</div></div><div class="qb-pill" id="muslimQiblaStatus"></div><div class="qb-info"><div><span>কিবলার দিক</span><b>'+qd+'°</b></div><div><span>কাবার দূরত্ব</span><b>'+kaabaKm().toLocaleString('en-US')+' km</b></div><div><span>লোকেশন</span><b>'+muslimLoc.name+'</b></div></div><div class="qb-fallback" id="qbFallback" hidden><button class="btn primary" id="muslimCompassBtn" type="button">আবার চেষ্টা করো</button><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0" aria-label="হাতে দিক ঠিক করো"><span class="muslim-note">সেন্সর না পেলে স্লাইডার দিয়ে নিজের দিক ঠিক করো</span></div><p class="muslim-note">ফোন সমতলে ধরো। সাদা তীর চিহ্নের নিচে কাবার ঘর এলে তুমি কিবলামুখী। দিক ঠিক না এলে ফোনটা ৮-এর মতো ঘুরিয়ে ক্যালিব্রেট করো। কম্পাসের জন্য HTTPS লাগে।</p></div></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>কিবলা কম্পাস</b></div><div class="qb-wrap"><div class="qb-compass" id="muslimCompass">'+qbSvg()+'</div><div class="qb-read"><div class="qb-deg" id="qbDeg">--°</div><div class="qb-dirname" id="qbDir">তোমার ফোনের দিক</div></div><div class="qb-pill" id="muslimQiblaStatus"></div><div class="qb-info"><div><span>কিবলার দিক</span><b>'+qd+'°</b></div><div><span>কাবার দূরত্ব</span><b>'+kaabaKm().toLocaleString('en-US')+' km</b></div><div><span>লোকেশন</span><b>'+muslimLoc.name+'</b></div></div><div class="qb-fallback" id="qbFallback" hidden><button class="btn primary" id="muslimCompassBtn" type="button">আবার চেষ্টা করো</button><input class="muslim-range" id="muslimHeadingRange" type="range" min="0" max="360" value="0" aria-label="হাতে দিক ঠিক করো"><span class="muslim-note">সেন্সর না পেলে স্লাইডার দিয়ে নিজের দিক ঠিক করো</span></div><p class="muslim-note">ফোন সমতলে ধরো। সাদা তীর চিহ্নের নিচে কাবার ঘর এলে তুমি কিবলামুখী। দিক ঠিক না এলে ফোনটা ৮-এর মতো ঘুরিয়ে ক্যালিব্রেট করো। কম্পাসের জন্য HTTPS লাগে।</p></div></div>';
       if(!document.getElementById('qiblaStyle2')){
         var qst=document.createElement('style'); qst.id='qiblaStyle2';
         qst.textContent='.qb-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}.qb-compass{width:min(320px,86vw);aspect-ratio:1;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3));transition:filter .25s}.qb-compass svg{width:100%;height:100%;display:block}.qb-compass.ok{filter:drop-shadow(0 0 18px rgba(34,197,94,.75))}.qb-compass.ok .qb-mark{fill:#22c55e}.qb-read{text-align:center}.qb-deg{font-size:2.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.qb-dirname{color:var(--muted);font-weight:600;margin-top:2px}.qb-pill{min-height:44px;padding:10px 20px;border-radius:999px;font-weight:700;text-align:center;background:var(--surface2);border:1px solid var(--line);max-width:100%}.qb-pill.ok{background:#16a34a;border-color:#16a34a;color:#fff}.qb-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:380px}.qb-info div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;min-width:0}.qb-info span{display:block;font-size:.74rem;color:var(--muted)}.qb-info b{display:block;margin-top:2px;font-size:.92rem;overflow-wrap:anywhere}.qb-fallback{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:380px}.qb-fallback[hidden]{display:none}';
@@ -3436,19 +3437,19 @@ if ('serviceWorker' in navigator) {
       start();
     } else if(name==='ramadan'){
       var si=sehriIftarFor(muslimSelectedDate);
-      panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+fmt12(si.sehri)+'</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+fmt12(si.iftar)+'</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
+      panel.innerHTML='<div class="muslim-panel" data-ramadan-panel><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>রমজান</b></div><p class="muslim-note">'+bnDate(muslimSelectedDate)+' • '+muslimLocName+'</p><div class="muslim-sehri-grid" style="margin-top:12px"><div class="muslim-sehri-card"><h3>🌙 সেহরি</h3><div class="muslim-sehri-time">'+fmt12(si.sehri)+'</div><div class="muslim-count" id="muslimSehriCd">সেহরি হতে বাকি --:--:--</div><small>সেহরি শেষ = ফজর শুরু</small></div><div class="muslim-sehri-card hl"><h3>🌇 ইফতার</h3><div class="muslim-sehri-time">'+fmt12(si.iftar)+'</div><div class="muslim-count" id="muslimIftarCd">ইফতার হতে বাকি --:--:--</div><small>ইফতার = মাগরিব / সূর্যাস্ত</small></div></div><p class="muslim-note" style="margin-top:10px">তারিখ বদলালে সেহরি-ইফতারও বদলাবে। ক্যালেন্ডার থেকে তারিখ বাছো।</p><div style="margin-top:10px"><b>রমজান আসছে • আগামী রমজান পর্যন্ত প্রস্তুতি নাও</b><div class="muslim-progress" style="margin-top:8px"><i style="width:35%"></i></div></div></div>';
     } else if(name==='dua'){
       renderDuaCats(panel);
     } else if(name==='nasihat'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>নসিহত</b></div><div class="muslim-dua"><b>১. নামাজ</b>নামাজকে কখনো দেরি করো না, নামাজই সফলতার চাবি।</div><div class="muslim-dua"><b>২. মা-বাবা</b>মা-বাবার সাথে ভালো ব্যবহার করো, এটাই জান্নাতের দরজা।</div><div class="muslim-dua"><b>৩. সত্য কথা</b>সবসময় সত্য বলো, মিথ্যা সব খারাপের শুরু।</div></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>নসিহত</b></div><div class="muslim-dua"><b>১. নামাজ</b>নামাজকে কখনো দেরি করো না, নামাজই সফলতার চাবি।</div><div class="muslim-dua"><b>২. মা-বাবা</b>মা-বাবার সাথে ভালো ব্যবহার করো, এটাই জান্নাতের দরজা।</div><div class="muslim-dua"><b>৩. সত্য কথা</b>সবসময় সত্য বলো, মিথ্যা সব খারাপের শুরু।</div></div>';
     } else if(name==='zikir' || name==='tasbih'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>'+(name==='zikir'?'জিকির':'তাসবিহ')+'</b></div><p class="muslim-note">সুবহানাল্লাহ • আলহামদুলিল্লাহ • আল্লাহু আকবর</p><div class="muslim-tasbih-count" id="muslimTasbihCount">'+muslimTasbih+'</div><button class="muslim-tasbih-btn" id="muslimTasbihBtn" type="button">+ ১</button><p class="muslim-note" style="margin-top:10px"><button class="btn" id="muslimTasbihReset" type="button">রিসেট</button></p></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>'+(name==='zikir'?'জিকির':'তাসবিহ')+'</b></div><p class="muslim-note">সুবহানাল্লাহ • আলহামদুলিল্লাহ • আল্লাহু আকবর</p><div class="muslim-tasbih-count" id="muslimTasbihCount">'+muslimTasbih+'</div><button class="muslim-tasbih-btn" id="muslimTasbihBtn" type="button">+ ১</button><p class="muslim-note" style="margin-top:10px"><button class="btn" id="muslimTasbihReset" type="button">রিসেট</button></p></div>';
       panel.querySelector('#muslimTasbihBtn').addEventListener('click', function(){ muslimTasbih++; panel.querySelector('#muslimTasbihCount').textContent=muslimTasbih; });
       panel.querySelector('#muslimTasbihReset').addEventListener('click', function(){ muslimTasbih=0; panel.querySelector('#muslimTasbihCount').textContent='0'; });
     } else if(name==='quran'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>কুরআন — সূরা ফাতিহা</b></div><p>বিসমিল্লাহির রাহমানির রাহিম<br>আলহামদুলিল্লাহি রাব্বিল আলামিন<br>আর রাহমানির রাহিম<br>মালিকি ইয়াওমিদ্দিন<br>ইয়্যাকা নাবুদু ওয়া ইয়্যাকা নাস্তাঈন<br>ইহদিনাস সিরাতাল মুস্তাকিম<br>সিরাতাল্লাযিনা আনআমতা আলাইহিম গাইরিল মাগদুবি আলাইহিম ওয়ালাদ্দল্লিন। আমিন।</p></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>কুরআন — সূরা ফাতিহা</b></div><p>বিসমিল্লাহির রাহমানির রাহিম<br>আলহামদুলিল্লাহি রাব্বিল আলামিন<br>আর রাহমানির রাহিম<br>মালিকি ইয়াওমিদ্দিন<br>ইয়্যাকা নাবুদু ওয়া ইয়্যাকা নাস্তাঈন<br>ইহদিনাস সিরাতাল মুস্তাকিম<br>সিরাতাল্লাযিনা আনআমতা আলাইহিম গাইরিল মাগদুবি আলাইহিম ওয়ালাদ্দল্লিন। আমিন।</p></div>';
     } else if(name==='hadith'){
-      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">← ফিরে যাও</button><b>হাদিস</b></div><div class="muslim-dua"><b>আজকের হাদিস</b>“তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং শেখায়।” — বুখারি</div><div class="muslim-dua"><b>আরেকটি হাদিস</b>“পরিষ্কার-পরিচ্ছন্নতা ঈমানের অঙ্গ।” — মুসলিম</div></div>';
+      panel.innerHTML='<div class="muslim-panel"><div class="muslim-panel-head"><button class="muslim-back" id="muslimBack" type="button">←</button><b>হাদিস</b></div><div class="muslim-dua"><b>আজকের হাদিস</b>“তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং শেখায়।” — বুখারি</div><div class="muslim-dua"><b>আরেকটি হাদিস</b>“পরিষ্কার-পরিচ্ছন্নতা ঈমানের অঙ্গ।” — মুসলিম</div></div>';
     }
     var head=panel.querySelector('.muslim-panel-head');
     if(head){
@@ -3459,7 +3460,9 @@ if ('serviceWorker' in navigator) {
     if(wrap && !wrap.classList.contains('muslim-page-open')){
       muslimPageScroll=window.scrollY||0;
       wrap.classList.add('muslim-page-open');
-      try{ history.pushState({muslimFeat:1}, '', location.href); }catch(e){}
+      if(!skipHash){ try{ history.pushState({muslimFeat:1}, '', '#muslim-'+name); }catch(e){} }
+    } else if(!skipHash){
+      try{ if(location.hash.slice(1)!=='muslim-'+name) history.pushState({muslimFeat:1}, '', '#muslim-'+name); }catch(e){}
     }
     window.scrollTo(0,0);
     var back=panel.querySelector('#muslimBack');
@@ -3475,6 +3478,8 @@ var FEAT_IC={calendar:'<img src=\"assets/icons/muslim/calendar.png\" alt=\"\" cl
     if(!wrap || !wrap.classList.contains('muslim-page-open')) return;
     wrap.classList.remove('muslim-page-open');
     if(panel) panel.innerHTML='';
+    muslimFeat='';
+    try{ if(location.hash.slice(1).indexOf('muslim-')===0) history.replaceState(null,'','#muslim'); }catch(e){}
     window.scrollTo(0, muslimPageScroll);
   }
   window.addEventListener('popstate', closeFeatPage);
@@ -3539,12 +3544,13 @@ var FEAT_IC={calendar:'<img src=\"assets/icons/muslim/calendar.png\" alt=\"\" cl
     init: function(){
       initMuslim();
       try{ var _h=document.getElementById('muslimHero'); if(_h){ var _c=getCurrent(new Date()); applyMuslimBg(_h, _c.p.key); } }catch(e){}
-    }
+    },
+    openFeat: openFeat
   };
   // সরাসরি #muslim দিয়ে খুললে: অ্যাপ এই কোডের আগেই পাতা বানায়, তখন পাতা খালি থাকে — এখানে ভরে দাও
-  if(location.hash.slice(1)==='muslim'){
+  if(location.hash.slice(1)==='muslim' || location.hash.slice(1).indexOf('muslim-')===0){
     var _app=document.getElementById('app');
     if(_app && !_app.innerHTML.trim()) _app.innerHTML=muslimHTML();
-    if(document.querySelector('[data-muslim-view]')) window.MuslimView.init();
+    if(document.querySelector('[data-muslim-view]')){ window.MuslimView.init(); var _f=location.hash.slice(1).indexOf('muslim-')===0?location.hash.slice(1).slice(7):''; if(_f && window.MuslimView.openFeat) window.MuslimView.openFeat(_f,true); }
   }
 })();
