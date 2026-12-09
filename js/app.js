@@ -139,7 +139,7 @@ var notifs=[],seenAt=0,openSeen=0,dbRef=null,dbState='loading',canPost=false,pan
 try{seenAt=Number(localStorage.getItem('ahf-seen'))||0;}catch(e){}
 function saveSeen(){try{localStorage.setItem('ahf-seen',String(seenAt));}catch(e){}}
 var gs=newGate(),gTimer=null;
-var route='home',adminTab='apps',authed=false,step=1,errs={},lastApp=null,lookupHtml='',pending=null;
+var route='muslim',adminTab='apps',authed=false,step=1,errs={},lastApp=null,lookupHtml='',pending=null;
 var donateOpen=false;
 var DONATE={bkash:'',nagad:'',rocket:'',bankName:'',bankAcc:'',bank:'',branch:''};
 /* পেমেন্ট নম্বর এখন অ্যাডমিন প্যানেল (শুধু Super Admin) থেকে বদলানো যায়। Firebase-এ settings/payments ডকুমেন্টে জমা থাকে। */
@@ -1617,6 +1617,7 @@ function render(){
   var fbInline=!gated&&FB.cfg&&!FB.uid&&(route==='apply'||route==='myloan');
   document.body.classList.toggle('gate-inline',fbInline);
   document.body.classList.toggle('gating',gated);
+  document.body.classList.toggle('muslim-page',route==='muslim');
   document.getElementById('gate').hidden=!gated;
   document.querySelector('header.top').hidden=gated;
   document.getElementById('nav').hidden=gated;
@@ -1634,7 +1635,7 @@ function render(){
   if(route==='apply'&&step===4&&!lastApp)initSig();
   if(route==='apply'&&step===2&&!lastApp)updPreview();
 }
-function readHash(){var h=location.hash.slice(1);route=VIEWS[h]?h:'home';}
+function readHash(){var h=location.hash.slice(1);route=VIEWS[h]?h:'muslim';}
 function toast(m,ms){var t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true;},ms||2400);}
 function findApp(id){return S.apps.find(function(a){return a.id===id;});}
 function findLoan(id){return S.loans.find(function(l){return l.id===id;});}
