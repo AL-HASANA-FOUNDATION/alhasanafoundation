@@ -2,7 +2,7 @@
 
 // ===== PWA Cache =====
 // app.js / index.html update korle ar ei nam bodlate hobe na (network-first). Shudhu icon/chobi bodlale nam bodlao.
-const CACHE = 'alhasana-v17';
+const CACHE = 'alhasana-v18';
 const CORE = [
   './',
   './index.html',
