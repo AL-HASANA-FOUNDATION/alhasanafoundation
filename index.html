@@ -774,36 +774,25 @@ nav.tabs .tab[aria-current="page"] svg .ic{fill:var(--c);stroke:var(--c)}
 
 /* ===== Sticky Header: নিচে স্ক্রল করলে লুকায়, উপরে স্ক্রল করলে আবার আসে ===== */
 html.hdr-hide header.top{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 2px))}
+/* Muslim পেজে মেইন হেডার লুকানো: শুধু হিরো + নিচের বার থাকবে */
+body.muslim-page header.top{display:none}
 @media (min-width:720px){
   nav.tabs{width:100%;max-width:none;justify-content:center;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,0px));bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,auto);gap:4px;z-index:31;transition:top .25s ease}
   html.hdr-hide nav.tabs{top:env(safe-area-inset-top,0px)}
+  body.muslim-page nav.tabs{top:env(safe-area-inset-top,0px)}
 }
 @media print{header.top{position:static;transform:none}}
 /* ===== Muslim সেকশন ===== */
-/* ===== Muslim সেকশন — ডেমো থেকে অ্যাপে ===== */
 .muslim-wrap{display:flex;flex-direction:column;gap:14px;padding-bottom:8px}
-.muslim-hero{border-radius:20px;padding:20px 16px;position:relative;overflow:hidden;color:#fff!important;transition:background .6s ease;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;padding-top:10px;padding-bottom:18px}
-.muslim-hero[data-weather="fajr"]{background:linear-gradient(135deg,#FDE7E9 0%,#FFE8C2 55%,#FFF3D6 100%)}
-.muslim-hero[data-weather="morning"]{background:linear-gradient(135deg,#D6EEFF 0%,#FFF3C4 60%,#FFFFFF 100%)}
-.muslim-hero[data-weather="dhuhr"]{background:linear-gradient(135deg,#FFE95A 0%,#FFF3C4 55%,#FFFFFF 100%)}
-.muslim-hero[data-weather="asr"]{background:linear-gradient(135deg,#FFD166 0%,#FF9E5E 55%,#FFF0D6 100%)}
-.muslim-hero[data-weather="maghrib"]{background:linear-gradient(135deg,#C084FC 0%,#FB923C 55%,#FDE68A 100%);color:#fff}
-.muslim-hero[data-weather="isha"]{background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 60%,#312E81 100%);color:#fff}
-:root[data-theme="dark"] .muslim-hero[data-weather="fajr"]{background:linear-gradient(135deg,#3A2A3A,#4A3A2A,#2A2E2A);color:#E6EFEA}
-:root[data-theme="dark"] .muslim-hero[data-weather="morning"]{background:linear-gradient(135deg,#1E3A5F,#2A4A2A,#16221D);color:#E6EFEA}
-:root[data-theme="dark"] .muslim-hero[data-weather="dhuhr"]{background:linear-gradient(135deg,#4A3F10,#3A3A1A,#16221D);color:#FFF3D6}
-:root[data-theme="dark"] .muslim-hero[data-weather="asr"]{background:linear-gradient(135deg,#4A2F10,#5A2A10,#16221D);color:#FFE8C2}
-:root[data-theme="dark"] .muslim-hero[data-weather="maghrib"]{background:linear-gradient(135deg,#3B1D5A,#5A2A2A,#16221D);color:#fff}
-:root[data-theme="dark"] .muslim-hero[data-weather="isha"]{background:linear-gradient(135deg,#020617,#0F172A,#1E1B4B);color:#fff}
-
-/* ===== 5 WAQT AUTO BG - Added ===== */
+.muslim-hero{border-radius:20px;padding:20px 16px;position:relative;overflow:hidden;color:#fff;transition:background .6s ease;background-color:#1E293B;background-size:cover;background-position:center;background-repeat:no-repeat;padding-top:10px;padding-bottom:18px}
 .muslim-hero::before{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.12) 45%, rgba(0,0,0,.48) 100%); z-index:0; border-radius:inherit; }
 .muslim-hero > *{ position:relative; z-index:1; }
-.muslim-hero[data-bg="fajr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-fajr.jpg') !important; }
-.muslim-hero[data-bg="dhuhr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.32)), url('assets/images/bg-dhuhr.jpg') !important; }
-.muslim-hero[data-bg="asr"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-asr.jpg') !important; }
-.muslim-hero[data-bg="maghrib"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.38)), url('assets/images/bg-maghrib.jpg') !important; }
-.muslim-hero[data-bg="isha"]{ background-image:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.42)), url('assets/images/bg-isha.jpg') !important; }
+/* 5 ওয়াক্তের ছবি: data-bg-ই এখন একমাত্র ব্যাকগ্রাউন্ড। ছবি না আসলে background-color ফলব্যাক হিসেবে থাকবে */
+.muslim-hero[data-bg="fajr"]{ background-color:#2B2F3A; background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-fajr.jpg'); }
+.muslim-hero[data-bg="dhuhr"]{ background-color:#4A3A1A; background-image:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.32)), url('assets/images/bg-dhuhr.jpg'); }
+.muslim-hero[data-bg="asr"]{ background-color:#5A2A10; background-image:linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)), url('assets/images/bg-asr.jpg'); }
+.muslim-hero[data-bg="maghrib"]{ background-color:#3B1D5A; background-image:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.38)), url('assets/images/bg-maghrib.jpg'); }
+.muslim-hero[data-bg="isha"]{ background-color:#0F172A; background-image:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.42)), url('assets/images/bg-isha.jpg'); }
 .muslim-hero .muslim-pill{ background:rgba(255,255,255,.92); color:#14211C; }
 .muslim-hero .muslim-arc-center, .muslim-hero .muslim-arc-name, .muslim-hero .muslim-countdown{ color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55); }
 /* Progress graph - ektu upore tola (2 bar) */
